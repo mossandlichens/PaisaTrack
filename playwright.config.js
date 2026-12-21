@@ -32,7 +32,7 @@ export default defineConfig({
     ? undefined
     : {
         command: 'npm run dev',
-        url: 'http://localhost:5173',
+        url: `http://localhost:5173${process.env.BASE_PATH || '/'}`,
         reuseExistingServer: true,
         timeout: 60_000,
       },

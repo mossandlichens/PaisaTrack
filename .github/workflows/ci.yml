@@ -12,6 +12,8 @@ concurrency:
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/paisatrack
   OPENSPEC_TELEMETRY: 0
+  # Served at https://apps.mossandlichens.com/paisatrack/
+  BASE_PATH: /paisatrack/
 
 jobs:
   test:
@@ -70,7 +72,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           load: true
-          build-args: APP_VERSION=${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            BASE_PATH=${{ env.BASE_PATH }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -82,7 +86,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           push: true
-          build-args: APP_VERSION=${{ github.sha }}
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+            BASE_PATH=${{ env.BASE_PATH }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
@@ -107,7 +113,7 @@ jobs:
       - name: Wait until the new version is live
         run: |
           for i in $(seq 1 60); do
-            live=$(curl -fsS "${{ vars.PRODUCTION_URL }}" | sed -n 's/.*name="app-version" content="\([^"]*\)".*/\1/p' || true)
+            live=$(curl -fsS "${{ vars.PRODUCTION_URL }}${{ env.BASE_PATH }}" | sed -n 's/.*name="app-version" content="\([^"]*\)".*/\1/p' || true)
             echo "attempt $i: live version ${live:-unknown}"
             [ "$live" = "${{ github.sha }}" ] && exit 0
             sleep 10

@@ -1,12 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, loadSample, test } from './fixtures';
+import { expect, loadSample, test, useBasePath } from './fixtures';
 
 const isDark = (page) => page.evaluate(() => document.documentElement.classList.contains('dark'));
 const PAGES = ['/', '/expenses', '/expenses/new', '/categories', '/reports'];
 
 test('follows the device setting by default', async ({ browser }) => {
   const context = await browser.newContext({ colorScheme: 'dark' });
-  const page = await context.newPage();
+  const page = useBasePath(await context.newPage());
   await page.goto('/');
   expect(await isDark(page)).toBe(true);
   await context.close();

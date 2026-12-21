@@ -170,3 +170,29 @@ The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart 
 ## Not yet built (backlog)
 
 - Production hosting choice and deploy hook (PAIS-28)
+
+## Hosting at apps.mossandlichens.com/paisatrack/
+
+CI publishes `ghcr.io/mossandlichens/paisatrack:latest`, built for the `/paisatrack/` path
+(`BASE_PATH` build arg; build locally with `BASE_PATH=/paisatrack/ docker compose up -d --build`).
+
+On the apps server:
+
+```sh
+docker pull ghcr.io/mossandlichens/paisatrack:latest
+docker run -d --name paisatrack --restart unless-stopped -p 127.0.0.1:8083:80 \
+  ghcr.io/mossandlichens/paisatrack:latest
+```
+
+Then route the path to it in the server's reverse proxy, next to `/dosha-quiz/`. For nginx:
+
+```nginx
+location /paisatrack/ { proxy_pass http://127.0.0.1:8083; }
+```
+
+The container accepts both `/paisatrack/...` and prefix-stripped requests, so either proxy style works.
+To update: `docker pull` again, then `docker rm -f paisatrack` and re-run. To roll back, run the
+`:<previous-commit-sha>` tag instead of `:latest`.
+
+For automatic releases, set `PRODUCTION_URL=https://apps.mossandlichens.com` and `DEPLOY_HOOK_URL`
+in the GitHub `production` environment.
