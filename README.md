@@ -26,6 +26,15 @@ The screens are designed in Claude Design ([open the canvas](https://claude.ai/a
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <img src="docs/design/paisatrack-dashboard-mobile.png" width="300" alt="Dashboard on mobile: month total, budget alert, top categories, recent expenses and bottom tab bar"> | <img src="docs/design/paisatrack-add-expense-mobile.png" width="300" alt="Add expense on mobile: amount, category buttons, date, payment method, note, save and cancel"> |
 
+### The built app
+
+Screenshots of the running app with sample data are in `docs/screenshots/` (light and dark theme).
+
+| Light                                                                                                     | Dark                                                                                                    |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ![Dashboard in light theme](docs/screenshots/dashboard-desktop-light.png)                                 | ![Dashboard in dark theme](docs/screenshots/dashboard-desktop-dark.png)                                 |
+| <img src="docs/screenshots/dashboard-mobile-light.png" width="260" alt="Mobile dashboard in light theme"> | <img src="docs/screenshots/dashboard-mobile-dark.png" width="260" alt="Mobile dashboard in dark theme"> |
+
 ## Tech stack
 
 | Area              | Choice                                                                                                     |
