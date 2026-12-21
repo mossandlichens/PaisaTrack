@@ -4,6 +4,7 @@ import MonthSelect from '../components/MonthSelect';
 import { useMonthOptions } from '../hooks/useMonthOptions';
 import { Card, PageHeader, StatCard, Swatch } from '../components/ui';
 import { useData } from '../context/data-context';
+import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus, expensesInMonth, monthSummary, sortExpenses } from '../lib/calc';
 import { fromCSV, toCSV } from '../lib/csv';
 import { downloadText } from '../lib/download';
@@ -14,6 +15,7 @@ export default function Reports() {
   const [monthKey, setMonthKey] = useState(currentMonthKey());
   const [importResult, setImportResult] = useState('');
   const fileInput = useRef(null);
+  const categoryColor = useCategoryColor();
   const months = useMonthOptions(expenses);
 
   const summary = useMemo(
@@ -87,7 +89,7 @@ export default function Reports() {
         role="status"
         className={
           importResult
-            ? 'rounded-xl bg-brand-soft px-4 py-3 text-[15px] text-brand-dark'
+            ? 'rounded-xl bg-brand-soft px-4 py-3 text-[15px] text-brand-soft-text'
             : 'sr-only'
         }
       >
@@ -127,7 +129,7 @@ export default function Reports() {
             <h2 className="font-display text-lg font-semibold">Budget vs actual</h2>
             <div aria-hidden="true" className="flex gap-4 text-[13px] text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-3.5 rounded-sm border border-dashed border-[#857F75] bg-line-soft" />
+                <span className="h-2.5 w-3.5 rounded-sm border border-dashed border-line-control bg-line-soft" />
                 Budget
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -146,12 +148,15 @@ export default function Reports() {
                 <span className="w-20 text-sm font-semibold">{s.name}</span>
                 <div className="relative h-[26px] flex-1">
                   <div
-                    className="absolute left-0 top-0 h-[26px] rounded-md border border-dashed border-[#857F75] bg-line-soft"
+                    className="absolute left-0 top-0 h-[26px] rounded-md border border-dashed border-line-control bg-line-soft"
                     style={{ width: `${(s.budget / max) * 100}%` }}
                   />
                   <div
                     className="absolute left-0 top-[5px] h-4 rounded"
-                    style={{ width: `${(s.spent / max) * 100}%`, background: s.color }}
+                    style={{
+                      width: `${(s.spent / max) * 100}%`,
+                      background: categoryColor(s.color).fill,
+                    }}
                   />
                 </div>
                 <span className="w-32 text-right text-[13px] text-muted">

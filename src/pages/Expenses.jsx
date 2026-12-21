@@ -205,7 +205,7 @@ export default function Expenses() {
                 type="button"
                 aria-current={n === current ? 'page' : undefined}
                 aria-label={`Page ${n}`}
-                className={`btn !min-w-[44px] !px-0 ${n === current ? 'bg-ink text-white' : 'btn-secondary'}`}
+                className={`btn !min-w-[44px] !px-0 ${n === current ? 'bg-ink text-paper' : 'btn-secondary'}`}
                 onClick={() => setPage(n)}
               >
                 {n}

@@ -28,7 +28,7 @@ test('E2E-10 opening /expenses directly and refreshing works (no 404)', async ({
   await expect(page).toHaveTitle('Expenses · PaisaTrack');
 });
 
-test('E2E-11 works on a mobile viewport', async ({ page }) => {
+test('E2E-11 works on a mobile viewport, in light and dark mode', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loadSample(page);
   const tabs = page.getByRole('navigation', { name: 'Main mobile' });

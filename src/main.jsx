@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { DataProvider } from './context/DataContext';
+import { ThemeProvider } from './context/ThemeProvider';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -15,9 +16,11 @@ import './index.css';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <DataProvider>
-        <App />
-      </DataProvider>
+      <ThemeProvider>
+        <DataProvider>
+          <App />
+        </DataProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
 );

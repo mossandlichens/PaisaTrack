@@ -1,3 +1,8 @@
+import plugin from 'tailwindcss/plugin';
+import { cssVariables } from './src/lib/tokens.js';
+
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -5,19 +10,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: '#0F6B53', dark: '#0A4F3D', soft: '#DDEFE8' },
+        paper: v('paper'),
+        surface: { DEFAULT: v('surface'), 2: v('surface-2') },
+        ink: v('ink'),
+        muted: v('muted'),
+        line: { DEFAULT: v('line'), soft: v('line-soft'), control: v('line-control') },
+        brand: {
+          DEFAULT: v('brand'),
+          dark: v('brand-hover'),
+          text: v('brand-text'),
+          soft: v('brand-soft'),
+          'soft-text': v('brand-soft-text'),
+        },
+        'on-brand': v('on-brand'),
         saffron: {
           DEFAULT: '#E8590C',
-          text: '#9A3A07',
-          deep: '#7A2E05',
-          soft: '#FDEBDD',
-          line: '#F5C6A5',
+          text: v('warn-text'),
+          soft: v('warn-soft'),
+          line: v('warn-line'),
+          deep: v('warn-deep'),
         },
-        ink: { DEFAULT: '#16181D', 2: '#2A2D35', 3: '#3D414B' },
-        paper: '#F6F5F1',
-        muted: '#5C5F66',
-        line: { DEFAULT: '#E7E4DD', soft: '#F0EEE8', control: '#8A867E' },
-        danger: '#B42318',
+        danger: { DEFAULT: v('danger'), hover: v('danger-hover') },
+        'on-danger': v('on-danger'),
+        sidebar: { DEFAULT: v('sidebar'), 2: v('sidebar-2'), text: v('sidebar-text') },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -25,5 +40,10 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => {
+      addBase({ ':root': { ...cssVariables('light'), colorScheme: 'light' } });
+      addBase({ '.dark': { ...cssVariables('dark'), colorScheme: 'dark' } });
+    }),
+  ],
 };

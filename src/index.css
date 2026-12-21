@@ -7,11 +7,11 @@
     @apply bg-paper font-sans text-ink antialiased;
   }
   a {
-    @apply text-brand hover:text-brand-dark;
+    @apply text-brand-text hover:text-brand-dark;
   }
   /* WCAG 2.4.7 / 2.4.11: clear focus indicator everywhere */
   :focus-visible {
-    outline: 3px solid #0f6b53;
+    outline: 3px solid rgb(var(--c-focus));
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
@@ -32,13 +32,13 @@
     @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] px-[18px] text-[15px] font-semibold no-underline;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark hover:text-white;
+    @apply bg-brand text-on-brand hover:bg-brand-dark hover:text-on-brand;
   }
   .btn-secondary {
-    @apply border border-line-control bg-white text-ink hover:bg-paper hover:text-ink;
+    @apply border border-line-control bg-surface text-ink hover:bg-paper hover:text-ink;
   }
   .btn-danger {
-    @apply bg-danger text-white hover:bg-[#912018] hover:text-white;
+    @apply bg-danger text-on-danger hover:bg-danger-hover hover:text-on-danger;
   }
   .icon-btn {
     @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-paper;
@@ -47,7 +47,7 @@
     @apply flex flex-col gap-1.5 text-[13px] font-semibold text-muted;
   }
   .input {
-    @apply min-h-[44px] w-full rounded-[10px] border border-line-control bg-white px-3 text-[15px] font-normal text-ink;
+    @apply min-h-[44px] w-full rounded-[10px] border border-line-control bg-surface px-3 text-[15px] font-normal text-ink;
   }
   .input[aria-invalid='true'] {
     @apply border-danger;
@@ -56,13 +56,13 @@
     @apply text-[13px] font-semibold text-danger;
   }
   .skip-link {
-    @apply absolute -top-20 left-4 z-50 rounded-lg bg-brand px-4 py-3 font-semibold text-white focus:top-4 focus:text-white;
+    @apply absolute -top-20 left-4 z-50 rounded-lg bg-brand px-4 py-3 font-semibold text-on-brand focus:top-4 focus:text-on-brand;
   }
   .data-table {
     @apply w-full border-separate border-spacing-0 text-sm;
   }
   .data-table th[scope='col'] {
-    @apply border-b border-line bg-[#FAF9F6] px-4 py-3 text-left font-semibold text-muted;
+    @apply border-b border-line bg-surface-2 px-4 py-3 text-left font-semibold text-muted;
   }
   .data-table td,
   .data-table tbody th {

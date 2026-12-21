@@ -8,11 +8,15 @@ import {
   ResponsiveContainer,
   XAxis,
 } from 'recharts';
+import { useCategoryColor, useTheme } from '../context/theme-context';
 import { formatINR, formatK, formatMonth, formatMonthShort } from '../lib/format';
+import { THEME } from '../lib/tokens';
 import { Swatch } from './ui';
 
 /** Donut of spending by category. Thin white gaps keep every slice 3:1 against its neighbours. */
 export function CategoryDonut({ data, total, monthKey }) {
+  const t = THEME[useTheme().resolved];
+  const categoryColor = useCategoryColor();
   const description = data
     .map((d) => `${d.name} ${formatINR(d.spent)} (${(d.share * 100).toFixed(1)}%)`)
     .join(', ');
@@ -34,13 +38,13 @@ export function CategoryDonut({ data, total, monthKey }) {
                 outerRadius={84}
                 startAngle={90}
                 endAngle={-270}
-                stroke="#FFFFFF"
+                stroke={t.surface}
                 strokeWidth={2}
                 isAnimationActive={false}
                 rootTabIndex={-1}
               >
                 {data.map((d) => (
-                  <Cell key={d.id} fill={d.color} />
+                  <Cell key={d.id} fill={categoryColor(d.color).fill} />
                 ))}
               </Pie>
             </PieChart>
@@ -70,6 +74,7 @@ export function CategoryDonut({ data, total, monthKey }) {
 
 /** Monthly totals; the selected month is darker and its label bold. */
 export function MonthlyBars({ data, monthKey }) {
+  const t = THEME[useTheme().resolved];
   const description = data.map((d) => `${formatMonth(d.key)} ${formatINR(d.total)}`).join(', ');
   const chart = data.map((d) => ({
     ...d,
@@ -83,7 +88,7 @@ export function MonthlyBars({ data, monthKey }) {
           <BarChart data={chart} margin={{ top: 24, right: 8, left: 8, bottom: 0 }}>
             <XAxis
               dataKey="label"
-              axisLine={{ stroke: '#E7E4DD' }}
+              axisLine={{ stroke: t.line }}
               tickLine={false}
               tick={({ x, y, payload, index }) => (
                 <text
@@ -91,7 +96,7 @@ export function MonthlyBars({ data, monthKey }) {
                   y={y + 14}
                   textAnchor="middle"
                   fontSize={13}
-                  fill={chart[index]?.key === monthKey ? '#16181D' : '#5C5F66'}
+                  fill={chart[index]?.key === monthKey ? t.ink : t.muted}
                   fontWeight={chart[index]?.key === monthKey ? 700 : 400}
                 >
                   {payload.value}
@@ -100,9 +105,9 @@ export function MonthlyBars({ data, monthKey }) {
             />
             <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={44} isAnimationActive={false}>
               {chart.map((d) => (
-                <Cell key={d.key} fill={d.key === monthKey ? '#0F6B53' : '#5E9A85'} />
+                <Cell key={d.key} fill={d.key === monthKey ? t.brand : t.bar} />
               ))}
-              <LabelList dataKey="value" position="top" fontSize={12} fill="#5C5F66" />
+              <LabelList dataKey="value" position="top" fontSize={12} fill={t.muted} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

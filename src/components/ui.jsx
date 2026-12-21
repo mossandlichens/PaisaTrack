@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { colorMeta } from '../lib/constants';
+import { useCategoryColor } from '../context/theme-context';
 import { formatINR } from '../lib/format';
 import Icon from './Icon';
 
@@ -8,7 +8,7 @@ export function Logo({ dark = true }) {
     <div className="flex items-center gap-2.5">
       <div
         aria-hidden="true"
-        className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-saffron font-display text-xl font-bold text-ink"
+        className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-saffron font-display text-xl font-bold text-[#16181D]"
       >
         ₹
       </div>
@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, children }) {
 
 export function Card({ as: Tag = 'section', className = '', children, ...rest }) {
   return (
-    <Tag className={`rounded-[14px] border border-line bg-white ${className}`} {...rest}>
+    <Tag className={`rounded-[14px] border border-line bg-surface ${className}`} {...rest}>
       {children}
     </Tag>
   );
@@ -42,7 +42,7 @@ export function Card({ as: Tag = 'section', className = '', children, ...rest })
 export function StatCard({ label, value, note, tone = 'muted' }) {
   const toneClass = {
     muted: 'text-muted',
-    good: 'text-brand font-semibold',
+    good: 'text-brand-text font-semibold',
     warn: 'text-saffron-text font-semibold',
     bad: 'text-danger font-semibold',
   }[tone];
@@ -61,8 +61,9 @@ export function StatCard({ label, value, note, tone = 'muted' }) {
 }
 
 export function CategoryChip({ category }) {
+  const categoryColor = useCategoryColor();
   if (!category) return <span className="text-muted">—</span>;
-  const meta = colorMeta(category.color);
+  const meta = categoryColor(category.color);
   return (
     <span
       className="inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold"
@@ -73,17 +74,21 @@ export function CategoryChip({ category }) {
   );
 }
 
+/** Small colour square for a category colour value (theme-aware). */
 export function Swatch({ color, size = 12 }) {
+  const fill = useCategoryColor()(color).fill;
   return (
     <span
       aria-hidden="true"
       className="inline-block shrink-0 rounded-[3px]"
-      style={{ width: size, height: size, background: color }}
+      style={{ width: size, height: size, background: fill }}
     />
   );
 }
 
-export function ProgressBar({ value, color = '#0F6B53', label, height = 8 }) {
+/** Progress bar filled with a category colour value (theme-aware). */
+export function ProgressBar({ value, color, label, height = 8 }) {
+  const fill = useCategoryColor()(color).fill;
   const pct = Math.max(0, Math.min(100, value * 100));
   return (
     <div
@@ -95,7 +100,7 @@ export function ProgressBar({ value, color = '#0F6B53', label, height = 8 }) {
       className="rounded bg-line-soft"
       style={{ height }}
     >
-      <div className="rounded" style={{ width: `${pct}%`, height, background: color }} />
+      <div className="rounded" style={{ width: `${pct}%`, height, background: fill }} />
     </div>
   );
 }
