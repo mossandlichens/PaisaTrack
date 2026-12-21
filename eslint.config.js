@@ -31,7 +31,7 @@ export default [
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   {
-    files: ['src/**/*.test.{js,jsx}', 'src/test/**'],
+    files: ['src/**/*.test.{js,jsx}', 'src/test/**', 'build/**/*.test.js'],
     languageOptions: { globals: { ...globals.vitest } },
   },
 ];

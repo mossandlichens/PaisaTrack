@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { appVersion } from './build/app-version.js';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), appVersion()],
   server: { port: 5173 },
   build: {
     rollupOptions: {
@@ -18,6 +19,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
-    include: ['src/**/*.test.{js,jsx}'],
+    include: ['src/**/*.test.{js,jsx}', 'build/**/*.test.js'],
   },
 });

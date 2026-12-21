@@ -22,7 +22,7 @@ context: |
   - Backlog: Jira project PAIS. Name the Jira issue in each proposal.
 
   Existing capabilities (openspec/specs): expense-tracking, expense-list, category-budgets,
-  dashboard, monthly-report, accessibility, app-delivery.
+  dashboard, monthly-report, accessibility, app-delivery, appearance.
 
 skillsScope: project
 
