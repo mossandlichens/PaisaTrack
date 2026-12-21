@@ -37,7 +37,7 @@ export default function ConfirmDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="w-[min(92vw,420px)] rounded-2xl border border-line p-0 backdrop:bg-ink/40"
+      className="w-[min(92vw,420px)] rounded-2xl border border-line p-0 bg-surface text-ink backdrop:bg-black/50"
     >
       <div className="flex flex-col gap-4 p-6">
         <h2 id="confirm-title" className="font-display text-xl font-semibold">

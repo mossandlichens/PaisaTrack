@@ -9,6 +9,8 @@
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>PaisaTrack</title>
+    <!-- Sets the theme before first paint (no flash). Its hash is allowed in the CSP in nginx.conf. -->
+    <script>(function(){try{var t=JSON.parse(localStorage.getItem('paisatrack.theme')||'"system"');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light'}catch(e){}})();</script>
   </head>
   <body>
     <div id="root"></div>

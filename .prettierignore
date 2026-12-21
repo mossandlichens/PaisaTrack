@@ -6,3 +6,5 @@ package-lock.json
 openspec
 .agents
 .claude
+# Reformatting would change the inline theme script and break its CSP hash (see csp.test.js)
+index.html

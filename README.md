@@ -28,14 +28,14 @@ The screens are designed in Claude Design ([open the canvas](https://claude.ai/a
 
 ## Tech stack
 
-| Area              | Choice                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| App               | React 18 + Vite 5, React Router 6                                                           |
-| Styling           | Tailwind CSS 3 (design tokens in `tailwind.config.js`), self-hosted Inter and Space Grotesk |
-| Charts            | Recharts                                                                                    |
-| State and storage | React Context + `localStorage` (`useLocalStorage`, `useExpenses`, `useCategories`)          |
-| Tests             | Vitest + React Testing Library (unit), Playwright + axe-core (E2E and accessibility)        |
-| Delivery          | Docker (multi-stage, Nginx), GitHub Actions, GHCR                                           |
+| Area              | Choice                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| App               | React 18 + Vite 5, React Router 6                                                                          |
+| Styling           | Tailwind CSS 3 with light and dark theme tokens (`src/lib/tokens.js`), self-hosted Inter and Space Grotesk |
+| Charts            | Recharts                                                                                                   |
+| State and storage | React Context + `localStorage` (`useLocalStorage`, `useExpenses`, `useCategories`)                         |
+| Tests             | Vitest + React Testing Library (unit), Playwright + axe-core (E2E and accessibility)                       |
+| Delivery          | Docker (multi-stage, Nginx), GitHub Actions, GHCR                                                          |
 
 ## Getting started
 
@@ -46,6 +46,17 @@ npm run dev        # http://localhost:5173
 ```
 
 Open the dashboard and choose **Load sample data** to see the app with example expenses.
+
+### Light and dark theme
+
+The app follows your device's light or dark setting. To choose yourself:
+
+- **Desktop:** use **Theme** (System, Light, Dark) at the bottom of the sidebar.
+- **Phone:** tap the **Settings** (gear) button at the top right, then choose under **Theme**.
+
+The choice is saved in your browser and applied before the page first paints, so there is no flash of the other theme.
+
+Colours live in `src/lib/tokens.js` (both themes) and `CATEGORY_COLORS` in `src/lib/constants.js`; Tailwind reads them as CSS variables. `src/lib/tokens.test.js` checks every pair meets WCAG contrast (4.5:1 text, 3:1 graphics). If you change the inline theme script in `index.html`, update its `sha256` hash in the `nginx.conf` Content Security Policy; `src/lib/csp.test.js` fails until they match.
 
 ## Scripts
 
@@ -107,7 +118,7 @@ openspec/
 | `accessibility`    | WCAG 2.2 AA requirements                                    |
 | `app-delivery`     | Serving, security headers, caching, release gates, rollback |
 
-Open changes: `add-dark-mode` (PAIS-24) and `add-production-deploy` (PAIS-28).
+Open changes: `add-dark-mode` (PAIS-24, implemented; archive after release) and `add-production-deploy` (PAIS-28).
 
 Workflow for new work:
 
@@ -142,5 +153,4 @@ The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart 
 
 ## Not yet built (backlog)
 
-- Dark mode (PAIS-24)
 - Production hosting choice and deploy hook (PAIS-28)

@@ -21,6 +21,8 @@ test('skip link moves focus to the main content', async ({ page, browserName, is
   test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
   test.skip(isMobile, 'Keyboard skip link is a desktop interaction');
   await page.goto('/');
+  // Wait for the app to render before pressing Tab, or focus has nowhere to go.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await expect(skip).toBeFocused();

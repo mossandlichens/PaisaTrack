@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { Card, EmptyState } from '../components/ui';
 import { useData } from '../context/data-context';
+import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus } from '../lib/calc';
-import { colorMeta, PAYMENT_METHODS } from '../lib/constants';
+import { PAYMENT_METHODS } from '../lib/constants';
 import { formatINR, monthKeyOf, toISODate } from '../lib/format';
 import { validateExpense } from '../lib/validation';
 
@@ -12,6 +13,7 @@ export default function ExpenseForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { expenses, categories, addExpense, updateExpense } = useData();
+  const categoryColor = useCategoryColor();
   const existing = id ? expenses.find((e) => e.id === id) : null;
 
   const [values, setValues] = useState(() => ({
@@ -125,7 +127,7 @@ export default function ExpenseForm() {
           <div className="grid grid-cols-3 gap-2">
             {categories.map((c, i) => {
               const active = values.categoryId === c.id;
-              const meta = colorMeta(c.color);
+              const meta = categoryColor(c.color);
               return (
                 <button
                   key={c.id}
@@ -133,17 +135,17 @@ export default function ExpenseForm() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => set('categoryId', c.id)}
-                  className="min-h-[48px] rounded-xl border bg-white px-2 text-sm"
+                  className="min-h-[48px] rounded-xl border bg-surface px-2 text-sm"
                   style={
                     active
                       ? {
                           borderWidth: 2,
-                          borderColor: c.color,
+                          borderColor: meta.fill,
                           background: meta.soft,
                           color: meta.text,
                           fontWeight: 700,
                         }
-                      : { borderColor: '#8A867E', fontWeight: 500 }
+                      : { borderColor: 'rgb(var(--c-line-control))', fontWeight: 500 }
                   }
                 >
                   {c.name}

@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import Icon from '../components/Icon';
 import { Card, PageHeader, ProgressBar, Swatch } from '../components/ui';
 import { useData } from '../context/data-context';
+import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus } from '../lib/calc';
-import { CATEGORY_COLORS, colorMeta } from '../lib/constants';
+import { CATEGORY_COLORS } from '../lib/constants';
 import { currentMonthKey, formatINR } from '../lib/format';
 import { validateCategory } from '../lib/validation';
 
@@ -15,6 +16,7 @@ export default function Categories() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
+  const categoryColor = useCategoryColor();
 
   const status = useMemo(
     () => budgetStatus(expenses, categories, currentMonthKey()),
@@ -69,7 +71,7 @@ export default function Categories() {
           className="grid min-w-0 flex-[2_1_560px] grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4"
         >
           {status.map((c) => {
-            const meta = colorMeta(c.color);
+            const meta = categoryColor(c.color);
             const pct = Math.round(c.used * 100);
             return (
               <Card as="article" key={c.id} className="flex flex-col gap-3.5 p-5">
@@ -181,8 +183,10 @@ export default function Categories() {
                       onClick={() => setValues((v) => ({ ...v, color: c.value }))}
                       className="h-11 w-11 rounded-[10px]"
                       style={{
-                        background: c.value,
-                        border: active ? '3px solid #16181D' : '1px solid #8A867E',
+                        background: categoryColor(c.value).fill,
+                        border: active
+                          ? '3px solid rgb(var(--c-ink))'
+                          : '1px solid rgb(var(--c-line-control))',
                       }}
                     />
                   );
