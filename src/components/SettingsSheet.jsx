@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icon';
 import ThemeSwitch from './ThemeSwitch';
+import AppVersion from './AppVersion';
 
 /** Mobile settings in a native modal <dialog>: focus is trapped and returns to the trigger. */
 export default function SettingsSheet({ open, onClose }) {
@@ -46,6 +47,7 @@ export default function SettingsSheet({ open, onClose }) {
           </button>
         </div>
         <ThemeSwitch />
+        <AppVersion className="text-muted" />
       </div>
     </dialog>
   );

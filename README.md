@@ -196,3 +196,13 @@ To update: `docker pull` again, then `docker rm -f paisatrack` and re-run. To ro
 
 For automatic releases, set `PRODUCTION_URL=https://apps.mossandlichens.com` and `DEPLOY_HOOK_URL`
 in the GitHub `production` environment.
+
+## Releasing a version
+
+1. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date.
+2. Run `npm version <patch|minor|major> --no-git-tag-version`, commit and merge to `main` through a pull request.
+3. Tag the merge commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+CI checks the tag matches `package.json`, then publishes `ghcr.io/mossandlichens/paisatrack:X.Y.Z`
+(alongside the commit SHA tag). The app shows `vX.Y.Z · <commit>` in the sidebar and mobile Settings.
+Roll back by running an earlier `X.Y.Z` tag instead of `latest`.
