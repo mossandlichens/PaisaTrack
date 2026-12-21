@@ -190,7 +190,7 @@ export default function Expenses() {
             Showing {(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)}{' '}
             of {filtered.length}
           </span>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               className="btn btn-secondary !px-3.5"

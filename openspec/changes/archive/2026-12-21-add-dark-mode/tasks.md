@@ -19,7 +19,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run lint, unit, full E2E and axe in both themes in CI, and verify the pipeline is green on the pull request
+- [x] 4.1 Run lint, unit, full E2E and axe in both themes in CI, and verify the pipeline is green on the pull request
 
 ## Workflow follow-up
 

@@ -8,7 +8,7 @@
 ## 2. Pipeline
 
 - [ ] 2.1 Add the `production` environment with `PRODUCTION_URL` and `DEPLOY_HOOK_URL`, and verify the `deploy` job runs on the next push to main
-- [ ] 2.2 Replace the fixed wait with polling for the deployed commit, and verify the smoke test runs only after the new version is live
+- [x] 2.2 Replace the fixed wait with polling for the deployed commit, and verify the smoke test runs only after the new version is live
 - [ ] 2.3 Document deploy, smoke test and rollback in README.md, and verify a rollback to the previous SHA by following the README
 
 ## 3. Integration

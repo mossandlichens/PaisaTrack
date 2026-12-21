@@ -126,8 +126,9 @@ openspec/
 | `monthly-report`   | Budget vs actual, breakdown table, CSV export and import    |
 | `accessibility`    | WCAG 2.2 AA requirements                                    |
 | `app-delivery`     | Serving, security headers, caching, release gates, rollback |
+| `appearance`       | Light and dark theme and how the user chooses it            |
 
-Open changes: `add-dark-mode` (PAIS-24, implemented; archive after release) and `add-production-deploy` (PAIS-28).
+Open change: `add-production-deploy` (PAIS-28). Archived: `2026-12-21-add-dark-mode` (PAIS-24).
 
 Workflow for new work:
 
@@ -154,11 +155,17 @@ The image builds with Node and serves `dist/` from Nginx (about 25 MB, no Node a
 3. **build-and-push** – on `main`: builds, scans with Trivy (fails on fixable critical/high), pushes `ghcr.io/<owner>/paisatrack:latest` and `:<sha>`
 4. **deploy** – runs once configured: set repository variable `PRODUCTION_URL` and secret `DEPLOY_HOOK_URL` (your host's deploy hook) in a `production` environment. It triggers the deploy and smoke-tests the live site.
 
+Each build stamps its commit into the page as `<meta name="app-version" content="<sha>">` (`build/app-version.js`; `dev` for local builds). After triggering a deploy, the pipeline polls the live site until that value matches the commit (up to 10 minutes) and only then runs the smoke tests, so it never tests the old version by mistake. You can check what's live with:
+
+```bash
+curl -s https://YOUR-DOMAIN | grep app-version
+```
+
 Rollback: redeploy the previous image tag.
 
 ## Accessibility
 
-The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart colours, visible focus, skip link, labelled fields with announced errors, 44 px touch targets, text alternatives for charts. axe-core runs on every page in CI; manual keyboard and screen reader checks are tracked in PAIS-25.
+The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart colours, visible focus, skip link, labelled fields with announced errors, 44 px touch targets, text alternatives for charts. axe-core runs on every page in CI, in both themes. `e2e/accessibility-extra.spec.js` also automates a keyboard-only flow, reflow at 400% zoom (320 px) and WCAG 1.4.12 text spacing. A manual screen reader pass is still tracked in PAIS-25.
 
 ## Not yet built (backlog)
 

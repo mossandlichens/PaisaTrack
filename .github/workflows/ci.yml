@@ -70,6 +70,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           load: true
+          build-args: APP_VERSION=${{ github.sha }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -81,6 +82,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           push: true
+          build-args: APP_VERSION=${{ github.sha }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
@@ -102,8 +104,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Wait for the new version
-        run: sleep 60
+      - name: Wait until the new version is live
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -fsS "${{ vars.PRODUCTION_URL }}" | sed -n 's/.*name="app-version" content="\([^"]*\)".*/\1/p' || true)
+            echo "attempt $i: live version ${live:-unknown}"
+            [ "$live" = "${{ github.sha }}" ] && exit 0
+            sleep 10
+          done
+          echo "::error::New version did not go live within 10 minutes"
+          exit 1
       - name: Smoke test the live site
         run: npx playwright test --grep @smoke --project=chromium
         env:
