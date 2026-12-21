@@ -11,10 +11,11 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/paisatrack
+  OPENSPEC_TELEMETRY: 0
 
 jobs:
   test:
-    name: Lint and unit tests
+    name: Lint, specs and unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run spec:validate
       - run: npm test -- --run
       - run: npm run build
 

@@ -2,7 +2,7 @@
   "name": "paisatrack",
   "private": true,
   "version": "1.0.0",
-  "description": "PaisaTrack – expense tracker single page application",
+  "description": "PaisaTrack \u2013 expense tracker single page application",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "test:smoke": "playwright test --grep @smoke"
+    "test:smoke": "playwright test --grep @smoke",
+    "spec:validate": "openspec validate --all --strict --no-interactive",
+    "spec:list": "openspec list"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@eslint/js": "^9.15.0",
+    "@fission-ai/openspec": "^2.4.1",
     "@playwright/test": "^1.49.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",

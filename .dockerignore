@@ -6,3 +6,7 @@ playwright-report
 test-results
 Dockerfile
 docker-compose.yml
+openspec
+.agents
+.claude
+CLAUDE.md

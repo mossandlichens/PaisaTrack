@@ -65,6 +65,39 @@ e2e/            Playwright specs (E2E-01 … E2E-11) and axe accessibility check
 | `/categories`                         | Categories and monthly budgets                         |
 | `/reports`                            | Monthly report with CSV import and export              |
 
+## Specs (OpenSpec)
+
+Behaviour is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in `openspec/`:
+
+```text
+openspec/
+  config.yaml          project context and rules for proposals, specs, design and tasks
+  specs/<capability>/  what the app does today (source of truth)
+  changes/<change>/    proposed work: proposal.md, design.md, tasks.md, spec deltas
+  changes/archive/     completed changes
+```
+
+| Capability         | Covers                                                      |
+| ------------------ | ----------------------------------------------------------- |
+| `expense-tracking` | Add, edit, delete, validation, browser storage, sample data |
+| `expense-list`     | Table, search, filters, sorting, pagination, CSV export     |
+| `category-budgets` | Categories, colours, monthly budgets and status             |
+| `dashboard`        | Month view, summary cards, charts, budget alert             |
+| `monthly-report`   | Budget vs actual, breakdown table, CSV export and import    |
+| `accessibility`    | WCAG 2.2 AA requirements                                    |
+| `app-delivery`     | Serving, security headers, caching, release gates, rollback |
+
+Open changes: `add-dark-mode` (PAIS-24) and `add-production-deploy` (PAIS-28).
+
+Workflow for new work:
+
+1. Propose: `npx openspec new change <name>`, or in Claude Code `/openspec-propose "<idea>"`
+2. Review the proposal, spec deltas and tasks in a pull request
+3. Implement: `/openspec-apply-change <name>` and tick tasks in `tasks.md`
+4. Archive after release: `npx openspec archive <name>` (merges the deltas into `openspec/specs/`)
+
+`npm run spec:validate` checks every spec and change; CI runs it on each pull request. `npx openspec view` opens a dashboard.
+
 ## Docker
 
 ```bash
@@ -76,7 +109,7 @@ The image builds with Node and serves `dist/` from Nginx (about 25 MB, no Node a
 
 ## CI/CD (`.github/workflows/ci.yml`)
 
-1. **test** – lint, unit tests, build (every pull request and push)
+1. **test** – lint, OpenSpec validation, unit tests, build (every pull request and push)
 2. **e2e** – builds the Docker image, runs the full Playwright + axe suite against it; uploads the report on failure
 3. **build-and-push** – on `main`: builds, scans with Trivy (fails on fixable critical/high), pushes `ghcr.io/<owner>/paisatrack:latest` and `:<sha>`
 4. **deploy** – runs once configured: set repository variable `PRODUCTION_URL` and secret `DEPLOY_HOOK_URL` (your host's deploy hook) in a `production` environment. It triggers the deploy and smoke-tests the live site.

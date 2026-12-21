@@ -1,0 +1,49 @@
+schema: spec-driven
+
+context: |
+  Language: en
+  All artifacts must be written in en.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Project: PaisaTrack, an expense tracker single page application for users in India.
+  Users log expenses by category, set monthly budgets and see dashboards and reports.
+  Currency is Indian rupees (₹) with Indian digit grouping (₹1,00,000).
+
+  Stack: React 18 + Vite 5, React Router 6, Tailwind CSS 3, Recharts.
+  Data lives in the browser (localStorage); there is no backend in v1.
+  Tests: Vitest + React Testing Library (unit), Playwright + axe-core (E2E, accessibility).
+  Delivery: Docker (Node build stage, Nginx runtime), GitHub Actions, GHCR.
+
+  Quality bar: every user-facing change meets WCAG 2.2 AA, works at 390 px phone width,
+  and matches the Claude Design canvas (https://claude.ai/artifact/WQL7LiZh4onarAXrhyUueQ).
+
+  Sources of truth:
+  - Plan: https://mossandlichens.atlassian.net/wiki/spaces/PTR/pages/6094849
+  - Backlog: Jira project PAIS. Name the Jira issue in each proposal.
+
+  Existing capabilities (openspec/specs): expense-tracking, expense-list, category-budgets,
+  dashboard, monthly-report, accessibility, app-delivery.
+
+skillsScope: project
+
+rules:
+  proposal:
+    - Name the Jira issue(s) the change delivers, for example PAIS-24.
+    - State what is out of scope.
+  specs:
+    - Write scenarios that map one-to-one to a unit or Playwright test.
+    - Amounts in scenarios use ₹ with Indian digit grouping.
+  design:
+    - Say how the change keeps WCAG 2.2 AA (contrast, focus, names, reflow).
+  tasks:
+    - Each task group lands its own unit tests and, for user-facing work, its Playwright tests.
+    - Include an axe check for any new or changed screen.
+    - Keep tasks to 2 hours or less.
+
+operations:
+  apply:
+    guidance:
+      - Run npm run lint, npm test -- --run and npm run test:e2e before marking a group done.
+  archive:
+    guidance:
+      - Move the matching Jira issue to Done after archiving.
