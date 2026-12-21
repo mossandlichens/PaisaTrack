@@ -6,6 +6,26 @@ Expense tracker single page application: log spending by category, track monthly
 - **Design:** [PaisaTrack app design](https://claude.ai/artifact/WQL7LiZh4onarAXrhyUueQ) (Claude Design)
 - **Backlog:** Jira project `PAIS` — Sprint 1 covers PAIS-5 to PAIS-15
 
+## Design
+
+The screens are designed in Claude Design ([open the canvas](https://claude.ai/artifact/WQL7LiZh4onarAXrhyUueQ)). Screenshots of the WCAG 2.2 AA version are in `docs/design/`.
+
+### Desktop
+
+| Dashboard                                                                                                                                                                | Expenses                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![Dashboard on desktop: budget alert, summary cards, category donut chart, 6-month bar chart, recent expenses and budgets](docs/design/paisatrack-dashboard-desktop.png) | ![Expenses list on desktop: search, filters, sorting, table with edit and delete, pagination](docs/design/paisatrack-expenses-desktop.png) |
+
+| Categories                                                                                                                            | Monthly report                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Categories on desktop: category cards with budget progress and an add-category form](docs/design/paisatrack-categories-desktop.png) | ![Monthly report on desktop: summary cards, budget vs actual chart and category breakdown table](docs/design/paisatrack-monthly-report-desktop.png) |
+
+### Mobile
+
+| Dashboard                                                                                                                                                                    | Add expense                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/design/paisatrack-dashboard-mobile.png" width="300" alt="Dashboard on mobile: month total, budget alert, top categories, recent expenses and bottom tab bar"> | <img src="docs/design/paisatrack-add-expense-mobile.png" width="300" alt="Add expense on mobile: amount, category buttons, date, payment method, note, save and cancel"> |
+
 ## Tech stack
 
 | Area              | Choice                                                                                      |
