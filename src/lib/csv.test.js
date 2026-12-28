@@ -27,7 +27,47 @@ describe('CSV', () => {
       DEFAULT_CATEGORIES,
     );
     expect(skipped).toEqual([]);
-    expect(back).toEqual(expenses.map(({ id, ...rest }) => rest));
+    expect(back).toEqual(expenses.map(({ id, ...rest }) => ({ ...rest, currency: 'INR' })));
+  });
+
+  it('exports the currency and rate of a foreign expense', () => {
+    const usd = { ...expenses[0], amount: 25, currency: 'USD', rate: 84, rateBase: 'INR' };
+    const lines = toCSV([usd, expenses[1]], DEFAULT_CATEGORIES, 'INR').split('\n');
+    expect(lines[0]).toBe('date,amount,currency,rate,category,payment,note');
+    expect(lines[1]).toBe('2026-12-21,25,USD,84,Food,UPI,"Dinner, with ""friends"""');
+    expect(lines[2]).toBe('2026-12-01,15000,INR,,Rent,Net banking,');
+  });
+
+  it('exports the saved figures of converted expenses', () => {
+    const converted = {
+      ...expenses[0],
+      amount: 2100,
+      original: { amount: 25, currency: 'USD', rate: 84, rateBase: 'INR' },
+    };
+    expect(toCSV([converted], DEFAULT_CATEGORIES, 'INR').split('\n')[1]).toMatch(/,25,USD,84,/);
+  });
+
+  it('leaves out a rate that is not for the current main currency', () => {
+    const usd = { ...expenses[0], amount: 25, currency: 'USD', rate: 84, rateBase: 'INR' };
+    expect(toCSV([usd], DEFAULT_CATEGORIES, 'USD').split('\n')[1]).toMatch(/,25,USD,,/);
+    expect(toCSV([usd], DEFAULT_CATEGORIES, 'EUR').split('\n')[1]).toMatch(/,25,USD,,/);
+  });
+
+  it('imports older files in the main currency, as before', () => {
+    const csv = 'date,amount,category,payment,note\n2026-12-02,30,Food,Cash,coffee';
+    const { expenses: rows } = fromCSV(csv, DEFAULT_CATEGORIES, 'USD');
+    expect(rows[0]).toMatchObject({ amount: 30, currency: 'USD' });
+    expect(rows[0].rate).toBeUndefined();
+  });
+
+  it('imports a foreign row with its rate and rejects unknown currencies', () => {
+    const csv =
+      'date,amount,currency,rate,category,payment,note\n2026-12-20,25,usd,84,Food,UPI,a\n2026-12-20,5,XXX,1,Food,UPI,b\n2026-12-20,7,INR,,Food,UPI,c';
+    const { expenses: rows, skipped } = fromCSV(csv, DEFAULT_CATEGORIES, 'INR');
+    expect(rows[0]).toMatchObject({ amount: 25, currency: 'USD', rate: 84, rateBase: 'INR' });
+    expect(rows[1]).toMatchObject({ amount: 7, currency: 'INR' });
+    expect(rows[1].rate).toBeUndefined();
+    expect(skipped).toEqual([{ row: 3, reason: 'Unknown currency' }]);
   });
 
   it('skips invalid rows with a reason', () => {

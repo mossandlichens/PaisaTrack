@@ -1,16 +1,3 @@
-const inr = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-
-/** ₹ with Indian digit grouping, e.g. 100000 -> "₹1,00,000". */
-export function formatINR(amount) {
-  const n = Number(amount);
-  return inr.format(Number.isFinite(n) ? n : 0);
-}
-
 /** Compact thousands for chart labels, e.g. 38950 -> "39.0k". */
 export function formatK(amount) {
   return `${(Number(amount) / 1000).toFixed(1)}k`;

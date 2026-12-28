@@ -3,8 +3,11 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 import SettingsSheet from './SettingsSheet';
 import ThemeSwitch from './ThemeSwitch';
+import CurrencySelect from './CurrencySelect';
+import CurrencyNotice from './CurrencyNotice';
 import AppVersion from './AppVersion';
-import { Logo } from './ui';
+import { ConversionNote, Logo } from './ui';
+import { useData } from '../context/data-context';
 
 const NAV = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: 'dashboard', end: true },
@@ -22,6 +25,7 @@ const TITLES = {
 };
 
 export default function Layout() {
+  const { pendingCount } = useData();
   const { pathname } = useLocation();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -64,6 +68,7 @@ export default function Layout() {
           ))}
         </ul>
         <div className="mt-auto flex flex-col gap-3">
+          <CurrencySelect onSidebar />
           <ThemeSwitch onSidebar />
           <AppVersion className="px-1 text-sidebar-text" />
         </div>
@@ -87,6 +92,8 @@ export default function Layout() {
         tabIndex={-1}
         className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-1 flex-col gap-6 px-4 pb-28 pt-4 outline-none sm:px-6 md:px-10 md:pb-10 md:pt-8"
       >
+        <CurrencyNotice />
+        <ConversionNote count={pendingCount} />
         <Outlet />
       </main>
 

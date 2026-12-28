@@ -3,9 +3,9 @@
 ## 1. Foundations
 
 - [ ] 1.1 Call the Frankfurter v2 API (currency list, a rate for a weekday and for a Saturday, a time series), record the real responses as test fixtures, and note the weekend behaviour in design.md; verify the fixtures parse in a unit test
-- [ ] 1.2 Add `formatMoney`, region→currency and time zone→country tables and `detectCurrency`, with unit tests for en-US, en-IN, a language without a region, a time zone only, and the unknown case (INR)
-- [ ] 1.3 Add settings storage (`paisatrack.settings`) and a `useMoney()` hook; verify with unit tests that a saved choice beats the detected currency and survives a reload
-- [ ] 1.4 Move every `formatINR` call site and the "₹" wording in `validation.js` to `useMoney`, keeping ₹ output identical; verify the existing 79 unit tests and E2E tests still pass unchanged
+- [x] 1.2 Add `formatMoney`, region→currency and time zone→country tables and `detectCurrency`, with unit tests for en-US, en-IN, a language without a region, a time zone only, and the unknown case (INR)
+- [x] 1.3 Add settings storage (`paisatrack.settings`) and a `useMoney()` hook; verify with unit tests that a saved choice beats the detected currency and survives a reload
+- [x] 1.4 Move every `formatINR` call site and the "₹" wording in `validation.js` to `useMoney`, keeping ₹ output identical; verify the existing 79 unit tests and E2E tests still pass unchanged
 
 ## 2. Exchange rates
 
@@ -15,14 +15,14 @@
 ## 3. Currency in expenses
 
 - [ ] 3.1 Add currency, rate, converted amount and rate-date fields to `ExpenseForm` with offline and manual-rate handling, accessible labels and error text; verify with component tests and an axe check at 390 px
-- [ ] 3.2 Save and read `currency`, `rate` and `rateBase` in the data context with the INR default for old data; verify a unit test over old-format data
-- [ ] 3.3 Show the original and converted amounts in the Expenses list and add `currency` and `rate` to CSV export and import (older files still import); verify the round trip and the old-header scenario in unit and Playwright tests
+- [x] 3.2 Save and read `currency`, `rate` and `rateBase` in the data context with the INR default for old data; verify a unit test over old-format data
+- [x] 3.3 Show the original and converted amounts in the Expenses list and add `currency` and `rate` to CSV export and import (older files still import); verify the round trip and the old-header scenario in unit and Playwright tests
 
 ## 4. Main currency everywhere
 
-- [ ] 4.1 Add the currency picker to the sidebar and the mobile Settings sheet with the first-use notice; verify Playwright tests for the en-US and Asia/Kolkata detection scenarios (browser locale and time zone set in the test) and the manual override after reload
+- [x] 4.1 Add the currency picker to the sidebar and the mobile Settings sheet with the first-use notice; verify Playwright tests for the en-US and Asia/Kolkata detection scenarios (browser locale and time zone set in the test) and the manual override after reload
 - [ ] 4.2 Use converted amounts in the Dashboard, Reports and Categories totals, charts and budget alerts, with the "Converting…" and "estimate" states; verify with a Playwright test using a mocked rate service and a 390 px axe scan of each screen in both themes
-- [ ] 4.3 Seed default budgets and sample data only for ₹ and switch to ₹ when the sample is loaded; verify the two scenarios in unit and Playwright tests
+- [x] 4.3 Seed default budgets and sample data only for ₹ and switch to ₹ when the sample is loaded; verify the two scenarios in unit and Playwright tests
 
 ## 5. Statement parsing
 

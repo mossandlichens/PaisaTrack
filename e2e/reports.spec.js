@@ -9,7 +9,7 @@ test('E2E-09 exports CSV, clears data and imports it back', async ({ page }) => 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export CSV' }).click();
   const csv = await readFile(await (await download).path(), 'utf8');
-  expect(csv.split('\n')[0]).toBe('date,amount,category,payment,note');
+  expect(csv.split('\n')[0]).toBe('date,amount,currency,rate,category,payment,note');
 
   await page.evaluate(() => localStorage.setItem('paisatrack.expenses', '[]'));
   await page.reload();

@@ -1,18 +1,34 @@
 import { PAYMENT_METHODS } from './constants';
+import { DEFAULT_CURRENCY, isSupportedCurrency } from './currency';
 import { parseISODate } from './format';
 
-const HEADERS = ['date', 'amount', 'category', 'payment', 'note'];
+const HEADERS = ['date', 'amount', 'currency', 'rate', 'category', 'payment', 'note'];
+// Only these columns have to be there; files from older versions have no currency or rate.
+const REQUIRED = ['date', 'amount', 'category'];
 
 function escape(value) {
   const s = String(value ?? '');
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export function toCSV(expenses, categories) {
+/**
+ * Amounts are in each expense's own currency, with the rate only for expenses in another
+ * currency than `main`. Accepts saved expenses or converted ones (saved figures in `original`).
+ */
+export function toCSV(expenses, categories, main = DEFAULT_CURRENCY) {
   const name = (id) => categories.find((c) => c.id === id)?.name ?? '';
-  const rows = expenses.map((e) =>
-    [e.date, e.amount, name(e.categoryId), e.paymentMethod, e.note].map(escape).join(','),
-  );
+  const rows = expenses.map((e) => {
+    const o = e.original ?? {
+      amount: e.amount,
+      currency: e.currency ?? DEFAULT_CURRENCY,
+      rate: e.rate,
+      rateBase: e.rateBase,
+    };
+    const rate = o.currency !== main && o.rate && o.rateBase === main ? o.rate : '';
+    return [e.date, o.amount, o.currency, rate, name(e.categoryId), e.paymentMethod, e.note]
+      .map(escape)
+      .join(',');
+  });
   return [HEADERS.join(','), ...rows].join('\n');
 }
 
@@ -50,13 +66,14 @@ export function parseRows(text) {
 }
 
 /**
- * Parse an exported CSV back into expenses.
+ * Parse an exported CSV back into expenses in `main`'s terms: rows without a currency are in
+ * the main currency, rows in another currency keep their rate when the file has one.
  * Returns { expenses, skipped } where skipped lists row numbers with a reason.
  */
-export function fromCSV(text, categories) {
+export function fromCSV(text, categories, main = DEFAULT_CURRENCY) {
   const [header, ...rows] = parseRows(text);
   const idx = Object.fromEntries((header ?? []).map((h, i) => [h.trim().toLowerCase(), i]));
-  if (!HEADERS.slice(0, 3).every((h) => h in idx)) {
+  if (!REQUIRED.every((h) => h in idx)) {
     return {
       expenses: [],
       skipped: [{ row: 1, reason: 'Missing date, amount or category column' }],
@@ -68,15 +85,21 @@ export function fromCSV(text, categories) {
   rows.forEach((r, i) => {
     const rowNo = i + 2;
     const date = (r[idx.date] ?? '').trim();
-    const amount = Number((r[idx.amount] ?? '').replace(/[₹,\s]/g, ''));
+    const amount = Number((r[idx.amount] ?? '').replace(/[^\d.]/g, ''));
+    const currency = (r[idx.currency] ?? '').trim().toUpperCase() || main;
+    const rate = Number((r[idx.rate] ?? '').replace(/[^\d.]/g, ''));
     const categoryId = byName.get((r[idx.category] ?? '').trim().toLowerCase());
     const payment = (r[idx.payment] ?? '').trim();
     if (!parseISODate(date)) return skipped.push({ row: rowNo, reason: 'Invalid date' });
     if (!(amount > 0)) return skipped.push({ row: rowNo, reason: 'Amount must be more than 0' });
     if (!categoryId) return skipped.push({ row: rowNo, reason: 'Unknown category' });
+    if (!isSupportedCurrency(currency))
+      return skipped.push({ row: rowNo, reason: 'Unknown currency' });
     expenses.push({
       date,
       amount,
+      currency,
+      ...(currency !== main && rate > 0 ? { rate, rateBase: main } : {}),
       categoryId,
       paymentMethod: PAYMENT_METHODS.includes(payment) ? payment : 'UPI',
       note: (r[idx.note] ?? '').trim(),

@@ -1,10 +1,15 @@
+import { formatMoney } from './currency';
 import { parseISODate } from './format';
 
-export function validateExpense(values) {
+/** `currency` is the expense's own currency; `main` the app's main currency (rate needed if they differ). */
+export function validateExpense(values, currency = 'INR', main = currency) {
   const errors = {};
   const amount = Number(String(values.amount).replace(/,/g, ''));
   if (String(values.amount).trim() === '' || !Number.isFinite(amount) || amount <= 0) {
-    errors.amount = 'Enter an amount more than ₹0';
+    errors.amount = `Enter an amount more than ${formatMoney(0, currency)}`;
+  }
+  if (currency !== main && !(Number(String(values.rate ?? '').replace(/,/g, '')) > 0)) {
+    errors.rate = 'Enter an exchange rate more than 0';
   }
   if (!values.categoryId) errors.categoryId = 'Choose a category';
   if (!parseISODate(values.date)) errors.date = 'Enter a valid date';

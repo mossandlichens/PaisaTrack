@@ -8,10 +8,12 @@ import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus, expensesInMonth, monthSummary, sortExpenses } from '../lib/calc';
 import { fromCSV, toCSV } from '../lib/csv';
 import { downloadText } from '../lib/download';
-import { currentMonthKey, formatINR, formatMonth } from '../lib/format';
+import { currentMonthKey, formatMonth } from '../lib/format';
+import { useMoney } from '../context/settings-context';
 
 export default function Reports() {
-  const { expenses, categories, importExpenses } = useData();
+  const { money, currency } = useMoney();
+  const { convertedExpenses: expenses, categories, importExpenses } = useData();
   const [monthKey, setMonthKey] = useState(currentMonthKey());
   const [importResult, setImportResult] = useState('');
   const fileInput = useRef(null);
@@ -32,14 +34,14 @@ export default function Reports() {
   const exportCSV = () =>
     downloadText(
       `paisatrack-${monthKey}.csv`,
-      toCSV(sortExpenses(expensesInMonth(expenses, monthKey), 'oldest'), categories),
+      toCSV(sortExpenses(expensesInMonth(expenses, monthKey), 'oldest'), categories, currency),
     );
 
   const onImport = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const { expenses: rows, skipped } = fromCSV(await file.text(), categories);
+    const { expenses: rows, skipped } = fromCSV(await file.text(), categories, currency);
     importExpenses(rows);
     setImportResult(
       `Imported ${rows.length} expense${rows.length === 1 ? '' : 's'}` +
@@ -99,17 +101,17 @@ export default function Reports() {
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Total spent"
-          value={formatINR(summary.total)}
+          value={money(summary.total)}
           note={`${summary.count} expenses in ${formatMonth(monthKey).split(' ')[0]}`}
         />
         <StatCard
           label="Total budget"
-          value={formatINR(summary.budget)}
+          value={money(summary.budget)}
           note={`${categories.length} categories`}
         />
         <StatCard
           label={summary.remaining >= 0 ? 'Under budget by' : 'Over budget by'}
-          value={formatINR(Math.abs(summary.remaining))}
+          value={money(Math.abs(summary.remaining))}
           note={`${(summary.used * 100).toFixed(1)}% of budget used`}
           tone={summary.remaining >= 0 ? 'good' : 'bad'}
         />
@@ -140,7 +142,7 @@ export default function Reports() {
           </div>
           <div
             role="img"
-            aria-label={`Budget against spent: ${status.map((s) => `${s.name} ${formatINR(s.spent)} of ${formatINR(s.budget)}`).join(', ')}`}
+            aria-label={`Budget against spent: ${status.map((s) => `${s.name} ${money(s.spent)} of ${money(s.budget)}`).join(', ')}`}
             className="flex flex-col gap-4"
           >
             {status.map((s) => (
@@ -160,7 +162,7 @@ export default function Reports() {
                   />
                 </div>
                 <span className="w-32 text-right text-[13px] text-muted">
-                  <strong className="text-ink">{formatINR(s.spent)}</strong> / {formatINR(s.budget)}
+                  <strong className="text-ink">{money(s.spent)}</strong> / {money(s.budget)}
                 </span>
               </div>
             ))}
@@ -204,12 +206,12 @@ export default function Reports() {
                       {s.name}
                     </span>
                   </th>
-                  <td className="text-right">{formatINR(s.budget)}</td>
-                  <td className="text-right">{formatINR(s.spent)}</td>
+                  <td className="text-right">{money(s.budget)}</td>
+                  <td className="text-right">{money(s.spent)}</td>
                   <td
                     className={`text-right ${s.remaining < 0 ? 'font-semibold text-danger' : ''}`}
                   >
-                    {formatINR(s.remaining)}
+                    {money(s.remaining)}
                   </td>
                   <td
                     className={`text-right font-semibold ${s.level === 'full' ? 'text-danger' : s.level === 'warn' ? 'text-saffron-text' : ''}`}
@@ -225,13 +227,13 @@ export default function Reports() {
                   Total
                 </th>
                 <td className="border-t-2 border-line px-4 py-3.5 text-right font-bold">
-                  {formatINR(summary.budget)}
+                  {money(summary.budget)}
                 </td>
                 <td className="border-t-2 border-line px-4 py-3.5 text-right font-bold">
-                  {formatINR(summary.total)}
+                  {money(summary.total)}
                 </td>
                 <td className="border-t-2 border-line px-4 py-3.5 text-right font-bold">
-                  {formatINR(summary.remaining)}
+                  {money(summary.remaining)}
                 </td>
                 <td className="border-t-2 border-line px-4 py-3.5 text-right font-bold">
                   {Math.round(summary.used * 100)}%

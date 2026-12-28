@@ -79,6 +79,16 @@ export const DEFAULT_CATEGORIES = [
   { id: 'other', name: 'Other', color: '#857F75', monthlyBudget: 5000 },
 ];
 
+/**
+ * The starting categories. Their budgets are rupee amounts, so in any other currency the budgets
+ * start unset (the user sets their own); converting them would invent a budget.
+ */
+export function defaultCategories(currency) {
+  return currency === 'INR'
+    ? DEFAULT_CATEGORIES
+    : DEFAULT_CATEGORIES.map((c) => ({ ...c, monthlyBudget: 0 }));
+}
+
 export const ALERT_THRESHOLD = 0.8;
 
 /** Colours to draw a category with in the given theme: { name, value, fill, soft, text }. */
