@@ -22,7 +22,8 @@ test('E2E-09 exports CSV, clears data and imports it back', async ({ page }) => 
 
 test('E2E-10 opening /expenses directly and refreshing works (no 404)', async ({ page }) => {
   const response = await page.goto('/expenses');
-  expect(response.status()).toBe(200);
+  // GitHub Pages serves the app through its 404 page, so there the status is 404 by design.
+  if (!process.env.PAGES_HOST) expect(response.status()).toBe(200);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Expenses' })).toBeVisible();
   await expect(page).toHaveTitle('Expenses · PaisaTrack');

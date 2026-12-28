@@ -15,6 +15,9 @@
 
 ## Decisions
 
+- **Alternative host:** GitHub Pages, as TaskFlow does (`.github/workflows/pages.yml`): static files at `/PaisaTrack/` with `404.html` as the single page app fallback. Needs no server, but gives no HTTP-to-HTTPS control or response headers (so no CSP header there).
+- **Host:** the existing apps server, https://apps.mossandlichens.com, at the `/paisatrack/` sub-path beside `/dosha-quiz/` and `/personality-type-quiz/`. The image is built with `BASE_PATH=/paisatrack/` (Vite `base`, Router `basename`) and its nginx serves the app with or without the prefix, so the server's reverse proxy can route either way.
+
 - **Host: any service that pulls a GHCR image and offers a deploy hook and managed HTTPS.** Candidates: Render (web service from image, deploy hook, free TLS), Railway, Fly.io, AWS Lightsail containers, or a VPS with Caddy. The team picks one in task 1.1; the specs and the pipeline do not depend on the choice.
 - **Deploy by hook, not by SSH.** A hook keeps host credentials out of the repository; only the hook URL is a secret. Alternative: SSH + `docker compose pull` — kept as the documented option for a VPS.
 - **Smoke tests reuse Playwright `@smoke` tests** so the same check runs locally, in CI and against production.

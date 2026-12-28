@@ -1,6 +1,10 @@
 services:
   paisatrack:
-    build: .
+    build:
+      context: .
+      args:
+        BASE_PATH: ${BASE_PATH:-/}
+        APP_VERSION: ${APP_VERSION:-dev}
     image: paisatrack:local
     ports:
       - '8080:80'

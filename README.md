@@ -170,3 +170,49 @@ The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart 
 ## Not yet built (backlog)
 
 - Production hosting choice and deploy hook (PAIS-28)
+
+## Hosting at apps.mossandlichens.com/paisatrack/
+
+CI publishes `ghcr.io/mossandlichens/paisatrack:latest`, built for the `/paisatrack/` path
+(`BASE_PATH` build arg; build locally with `BASE_PATH=/paisatrack/ docker compose up -d --build`).
+
+On the apps server:
+
+```sh
+docker pull ghcr.io/mossandlichens/paisatrack:latest
+docker run -d --name paisatrack --restart unless-stopped -p 127.0.0.1:8083:80 \
+  ghcr.io/mossandlichens/paisatrack:latest
+```
+
+Then route the path to it in the server's reverse proxy, next to `/dosha-quiz/`. For nginx:
+
+```nginx
+location /paisatrack/ { proxy_pass http://127.0.0.1:8083; }
+```
+
+The container accepts both `/paisatrack/...` and prefix-stripped requests, so either proxy style works.
+To update: `docker pull` again, then `docker rm -f paisatrack` and re-run. To roll back, run the
+`:<previous-commit-sha>` tag instead of `:latest`.
+
+For automatic releases, set `PRODUCTION_URL=https://apps.mossandlichens.com` and `DEPLOY_HOOK_URL`
+in the GitHub `production` environment.
+
+## Releasing a version
+
+1. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date.
+2. Run `npm version <patch|minor|major> --no-git-tag-version`, commit and merge to `main` through a pull request.
+3. Tag the merge commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+CI checks the tag matches `package.json`, then publishes `ghcr.io/mossandlichens/paisatrack:X.Y.Z`
+(alongside the commit SHA tag). The app shows `vX.Y.Z · <commit>` in the sidebar and mobile Settings.
+Roll back by running an earlier `X.Y.Z` tag instead of `latest`.
+
+## Hosting on GitHub Pages
+
+Like TaskFlow, the app can be published as a static site at
+`https://mossandlichens.github.io/PaisaTrack/`. The `Publish site` workflow (`.github/workflows/pages.yml`)
+builds the exact commit that passed `CI/CD` on `main` with `BASE_PATH=/PaisaTrack/`, adds a `404.html`
+copy of `index.html` so links such as `/PaisaTrack/expenses` open the app, and deploys it.
+
+One-time setup: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Free GitHub plans only offer Pages for public repositories.

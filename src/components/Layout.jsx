@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from './Icon';
 import SettingsSheet from './SettingsSheet';
 import ThemeSwitch from './ThemeSwitch';
+import AppVersion from './AppVersion';
 import { Logo } from './ui';
 
 const NAV = [
@@ -62,8 +63,9 @@ export default function Layout() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-3">
           <ThemeSwitch onSidebar />
+          <AppVersion className="px-1 text-sidebar-text" />
         </div>
       </nav>
 
