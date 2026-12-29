@@ -7,18 +7,20 @@ import {
 } from './currency';
 
 describe('detectCurrency', () => {
-  it('uses the region of the browser language', () => {
-    expect(detectCurrency({ languages: ['en-US'] })).toBe('USD');
-    expect(detectCurrency({ languages: ['en-IN'] })).toBe('INR');
-    expect(detectCurrency({ languages: ['de-DE', 'en'] })).toBe('EUR');
-    expect(detectCurrency({ languages: ['en-GB'] })).toBe('GBP');
+  it('uses the country of the time zone first', () => {
+    expect(detectCurrency({ languages: ['en-US'], timeZone: 'Europe/Berlin' })).toBe('EUR');
+    expect(detectCurrency({ languages: ['en-US'], timeZone: 'Asia/Kolkata' })).toBe('INR');
+    expect(detectCurrency({ languages: ['en'], timeZone: 'America/New_York' })).toBe('USD');
+    expect(detectCurrency({ languages: ['de-DE'], timeZone: 'Europe/Berlin' })).toBe('EUR');
   });
-  it('skips languages without a region and falls back to the time zone', () => {
-    expect(detectCurrency({ languages: ['en'], timeZone: 'Asia/Kolkata' })).toBe('INR');
-    expect(detectCurrency({ languages: ['en', 'fr'], timeZone: 'America/New_York' })).toBe('USD');
+  it('uses the region of the browser language when the time zone is not recognised', () => {
+    expect(detectCurrency({ languages: ['en-US'], timeZone: 'UTC' })).toBe('USD');
+    expect(detectCurrency({ languages: ['en-IN'], timeZone: 'UTC' })).toBe('INR');
+    expect(detectCurrency({ languages: ['de-DE', 'en'], timeZone: '' })).toBe('EUR');
+    expect(detectCurrency({ languages: ['en-GB'], timeZone: 'Etc/UTC' })).toBe('GBP');
   });
   it('takes the first language that has a known region', () => {
-    expect(detectCurrency({ languages: ['en', 'ja-JP', 'en-US'] })).toBe('JPY');
+    expect(detectCurrency({ languages: ['en', 'ja-JP', 'en-US'], timeZone: 'UTC' })).toBe('JPY');
   });
   it('falls back to rupees when nothing matches', () => {
     expect(detectCurrency({ languages: ['en'], timeZone: 'Antarctica/Troll' })).toBe('INR');
@@ -36,7 +38,7 @@ describe('formatMoney', () => {
   it('uses the symbol and usual decimals of other currencies', () => {
     expect(formatMoney(25, 'USD')).toBe('$25.00');
     expect(formatMoney(1234.5, 'USD')).toBe('$1,234.50');
-    expect(formatMoney(1234.5, 'EUR')).toBe('€1,234.50');
+    expect(formatMoney(1234.5, 'EUR')).toBe('1.234,50\u00a0€');
     expect(formatMoney(1234.5, 'GBP')).toBe('£1,234.50');
     expect(formatMoney(1234, 'JPY')).toMatch(/1,234$/);
   });

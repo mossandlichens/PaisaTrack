@@ -3,15 +3,20 @@
 ## ADDED Requirements
 
 ### Requirement: Default main currency from the browser
-On first use the system SHALL choose the main currency from the browser's language region, falling back to its time zone, without asking for location permission and without sending anything off the device. If no currency can be determined it SHALL use ₹ (INR).
+On first use the system SHALL choose the main currency from the country of the browser's time zone, falling back to the region of the browser's language, without asking for location permission and without sending anything off the device. If no currency can be determined it SHALL use ₹ (INR).
 
-#### Scenario: Region detected
-- **GIVEN** the browser language is en-US
+#### Scenario: Time zone decides
+- **GIVEN** the browser language is en-US and the time zone is Europe/Berlin
+- **WHEN** a user opens the app for the first time
+- **THEN** the main currency is euro (€)
+
+#### Scenario: Language region when the time zone is not recognised
+- **GIVEN** the browser language is en-US and the time zone is UTC
 - **WHEN** a user opens the app for the first time
 - **THEN** the main currency is US dollar ($) and amounts are shown in it
 
-#### Scenario: Detected from time zone
-- **GIVEN** the browser language has no region and the time zone is Asia/Kolkata
+#### Scenario: Language without a region
+- **GIVEN** the browser language is en and the time zone is Asia/Kolkata
 - **WHEN** a user opens the app for the first time
 - **THEN** the main currency is Indian rupee (₹)
 
@@ -33,7 +38,7 @@ The user SHALL be able to choose any supported currency as the main currency in 
 - **THEN** the expense still shows ₹1,200 as its original amount and its converted value is shown in dollars
 
 ### Requirement: Money shown in the right currency
-The system SHALL show totals, budgets, charts and reports in the main currency using that currency's symbol and grouping, and SHALL show an expense in another currency with its original amount and its converted value.
+The system SHALL show totals, budgets, charts and reports in the main currency using that currency's symbol and its usual number format (for example ₹1,00,000, $1,234.50 and 1.234,50 €), and SHALL show an expense in another currency with its original amount and its converted value.
 
 #### Scenario: Foreign expense in a list
 - **GIVEN** the main currency is rupee and an expense of $25.00 converted at 84.00

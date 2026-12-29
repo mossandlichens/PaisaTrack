@@ -6,7 +6,7 @@ PaisaTrack only understands rupees and every expense is typed in by hand. People
 
 ## What Changes
 
-- **Currencies:** each expense has its own currency. The app picks a main currency on first use from the browser's language and time zone (₹ for India), and the user can change it in Settings. Totals, budgets, charts and reports are shown in the main currency.
+- **Currencies:** each expense has its own currency. The app picks a main currency on first use from the browser's time zone and language (₹ for India, € for Germany), and the user can change it in Settings. Totals, budgets, charts and reports are shown in the main currency.
 - **Exchange rates:** when an expense is in another currency, the rate for its date is fetched automatically, saved with the expense, and can be overridden by hand. Offline or unsupported currencies fall back to a manual rate.
 - **Statement import:** the user picks a bank statement CSV, maps its columns once, previews the rows with suggested categories and likely duplicates, and confirms before anything is saved. The file stays in the browser.
 - The existing PaisaTrack CSV export gains a `currency` column; older exports without it still import.

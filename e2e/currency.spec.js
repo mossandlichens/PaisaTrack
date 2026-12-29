@@ -43,6 +43,23 @@ test.describe('browser in the United States', () => {
   });
 });
 
+test.describe('English browser in Germany', () => {
+  test.use({ locale: 'en-US', timezoneId: 'Europe/Berlin' });
+
+  test('shows euros in the German number format', async ({ page, form }) => {
+    await form.add({ amount: 1234.5, category: 'Food', date: thisMonth(1), note: 'Wocheneinkauf' });
+    await expect(page.getByRole('row', { name: /Wocheneinkauf/ })).toContainText(/1\.234,50\s€/);
+    await expect(page.getByText(/Amounts are shown in Euro \(EUR\)/)).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('$');
+  });
+
+  test('starts with no budgets', async ({ page }) => {
+    await page.goto('/categories');
+    await expect(page.getByText('No budget').first()).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('₹');
+  });
+});
+
 test.describe('browser language without a region', () => {
   test.use({ locale: 'en', timezoneId: 'Asia/Kolkata' });
 

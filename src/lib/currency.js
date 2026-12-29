@@ -6,11 +6,14 @@
 
 export const DEFAULT_CURRENCY = 'INR';
 
-/** Currencies offered in Settings and on expenses: code, name and the locale used for grouping. */
+/**
+ * Currencies offered in Settings and on expenses: code, name and the locale whose number format
+ * is used (the euro follows Germany: 1.234,50 €).
+ */
 export const CURRENCIES = [
   { code: 'INR', name: 'Indian rupee', locale: 'en-IN' },
   { code: 'USD', name: 'US dollar', locale: 'en-US' },
-  { code: 'EUR', name: 'Euro', locale: 'en-IE' },
+  { code: 'EUR', name: 'Euro', locale: 'de-DE' },
   { code: 'GBP', name: 'British pound', locale: 'en-GB' },
   { code: 'AED', name: 'UAE dirham', locale: 'en-AE' },
   { code: 'AUD', name: 'Australian dollar', locale: 'en-AU' },
@@ -149,17 +152,11 @@ function regionOf(tag) {
 }
 
 /**
- * The currency for this browser: the first language with a known region, then the time zone,
- * then rupees. `env` is injectable for tests.
+ * The currency for this browser: the country of its time zone (where the device is), else the
+ * first language with a known region (what the person reads), else rupees. `env` is injectable
+ * for tests.
  */
 export function detectCurrency(env = {}) {
-  const languages =
-    env.languages ??
-    (typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language]));
-  for (const tag of languages) {
-    const currency = REGION_CURRENCY[regionOf(tag)];
-    if (currency) return currency;
-  }
   let timeZone = env.timeZone;
   if (timeZone === undefined) {
     try {
@@ -168,7 +165,16 @@ export function detectCurrency(env = {}) {
       timeZone = '';
     }
   }
-  return REGION_CURRENCY[TIMEZONE_REGION[timeZone]] ?? DEFAULT_CURRENCY;
+  const byZone = REGION_CURRENCY[TIMEZONE_REGION[timeZone]];
+  if (byZone) return byZone;
+  const languages =
+    env.languages ??
+    (typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language]));
+  for (const tag of languages) {
+    const currency = REGION_CURRENCY[regionOf(tag)];
+    if (currency) return currency;
+  }
+  return DEFAULT_CURRENCY;
 }
 
 const formatters = new Map();
