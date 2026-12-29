@@ -28,6 +28,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
-    include: ['src/**/*.test.{js,jsx}', 'build/**/*.test.js'],
+    include: ['src/**/*.test.{js,jsx}', 'build/**/*.test.js', 'scripts/**/*.test.js'],
   },
 });

@@ -197,6 +197,14 @@ To update: `docker pull` again, then `docker rm -f paisatrack` and re-run. To ro
 For automatic releases, set `PRODUCTION_URL=https://apps.mossandlichens.com` and `DEPLOY_HOOK_URL`
 in the GitHub `production` environment.
 
+## E2E Dashboard
+
+After each CI/CD run on `main`, the workflow **Publish E2E** builds a dashboard of the end-to-end results (latest run, the last 20 runs, and every test by file, failures first). **Publish site** puts it online next to the app at `https://<owner>.github.io/<repo>/e2e/`, for example <https://mossandlichens.github.io/PaisaTrack/e2e/>.
+
+- Playwright writes `test-results/playwright.json`; CI uploads it as the `end-to-end-results` artifact, also when tests fail.
+- Build a dashboard locally with `node scripts/build-dashboard.js` after putting a report at `dashboard/input/playwright.json`; the page is `dashboard/site/index.html`.
+- The history is kept as the `dashboard-history` artifact (90 days). The page loads nothing from the network.
+
 ## Releasing a version
 
 1. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date.

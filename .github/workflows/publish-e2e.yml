@@ -1,0 +1,79 @@
+name: Publish E2E
+
+# Builds the E2E Dashboard after each run of CI/CD on main, also when it fails. "Publish site" then puts
+# it online at /e2e/, next to the app. It is a workflow of its own, so a problem here never changes the
+# result of CI.
+on:
+  workflow_run:
+    workflows: ['CI/CD']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One at a time, because each run adds to the history that the last one saved.
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the E2E Dashboard
+    # A pull request from a branch called main in a fork must not get in here.
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the results and the earlier runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          mkdir -p dashboard/input
+          download() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$1.zip"
+            unzip -o "$RUNNER_TEMP/$1.zip" -d dashboard/input
+          }
+
+          # When a run is started again, results from before that are not its results.
+          results="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?name=end-to-end-results" \
+            --jq "[.artifacts[] | select(.created_at >= \"$STARTED\")] | max_by(.created_at).id // empty")"
+          if [ -n "$results" ]; then download "$results"; else echo "The run stopped before it had results."; fi
+
+          # Only this workflow on main may write the history, never a pull request.
+          history="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dashboard-history&per_page=100" \
+            --jq "[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == \"main\"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.created_at).id // empty")"
+          if [ -n "$history" ]; then download "$history"; else echo "There is no history yet."; fi
+      - name: Build the page
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
+          RUN_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/build-dashboard.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-history
+          path: dashboard/history.json
+          overwrite: true
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-dashboard
+          path: dashboard/site
+          if-no-files-found: error
+          retention-days: 90

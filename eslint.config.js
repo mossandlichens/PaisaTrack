@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
-  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', 'dashboard'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -31,7 +31,7 @@ export default [
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   {
-    files: ['src/**/*.test.{js,jsx}', 'src/test/**', 'build/**/*.test.js'],
+    files: ['src/**/*.test.{js,jsx}', 'src/test/**', 'build/**/*.test.js', 'scripts/**/*.test.js'],
     languageOptions: { globals: { ...globals.vitest } },
   },
 ];
