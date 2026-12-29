@@ -14,6 +14,9 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }], ['list'], ['json', { outputFile: 'test-results/playwright.json' }]],
   use: {
     baseURL,
+    // The suite's default user is in India, so amounts are in rupees. Other regions are tested explicitly.
+    locale: 'en-IN',
+    timezoneId: 'Asia/Kolkata',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     launchOptions,

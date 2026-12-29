@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCategoryColor } from '../context/theme-context';
-import { formatINR } from '../lib/format';
 import Icon from './Icon';
+import { useMoney } from '../context/settings-context';
 
 export function Logo({ dark = true }) {
   return (
@@ -106,6 +106,7 @@ export function ProgressBar({ value, color, label, height = 8 }) {
 }
 
 export function BudgetAlert({ alert, compact = false }) {
+  const { money } = useMoney();
   return (
     <div
       role="status"
@@ -117,14 +118,14 @@ export function BudgetAlert({ alert, compact = false }) {
           <strong>
             {alert.name} at {Math.round(alert.used * 100)}%
           </strong>{' '}
-          · {formatINR(alert.remaining)} left
+          · {money(alert.remaining)} left
         </span>
       ) : (
         <span>
           <strong>
             {alert.name} is at {Math.round(alert.used * 100)}% of its budget.
           </strong>{' '}
-          {formatINR(alert.remaining)} left this month.
+          {money(alert.remaining)} left this month.
         </span>
       )}
     </div>
@@ -147,5 +148,34 @@ export function EmptyState({ title, children, action }) {
       <p className="max-w-md text-[15px] text-muted">{children}</p>
       {action}
     </Card>
+  );
+}
+
+/** An expense's amount: its own currency first, and its value in the main currency below it. */
+export function ExpenseAmount({ expense }) {
+  const { money, currency } = useMoney();
+  const { original } = expense;
+  if (original.currency === currency) return <>{money(expense.amount)}</>;
+  return (
+    <>
+      {money(original.amount, original.currency)}
+      <span className="block text-xs font-normal text-muted">
+        {expense.pending ? 'Converting…' : money(expense.amount)}
+      </span>
+    </>
+  );
+}
+
+/** Tells the person when some totals leave out amounts that are not converted yet. */
+export function ConversionNote({ count }) {
+  if (!count) return null;
+  return (
+    <p
+      role="status"
+      className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted"
+    >
+      {count === 1 ? '1 expense is' : `${count} expenses are`} not converted to the main currency
+      yet, so totals are estimates.
+    </p>
   );
 }

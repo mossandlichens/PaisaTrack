@@ -2,17 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Icon from '../components/Icon';
-import { ButtonLink, Card, CategoryChip, EmptyState, PageHeader } from '../components/ui';
+import {
+  ButtonLink,
+  Card,
+  CategoryChip,
+  EmptyState,
+  ExpenseAmount,
+  PageHeader,
+} from '../components/ui';
 import { useData } from '../context/data-context';
 import { filterExpenses, SORTS, sortExpenses, sum } from '../lib/calc';
 import { toCSV } from '../lib/csv';
 import { downloadText } from '../lib/download';
-import { formatDate, formatINR } from '../lib/format';
+import { formatDate } from '../lib/format';
+import { useMoney } from '../context/settings-context';
 
 const PAGE_SIZE = 8;
 
 export default function Expenses() {
-  const { expenses, categories, categoryById, deleteExpense } = useData();
+  const { money, currency } = useMoney();
+  const { convertedExpenses: expenses, categories, categoryById, deleteExpense } = useData();
   const [filters, setFilters] = useState({ search: '', categoryId: '', from: '', to: '' });
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
@@ -29,13 +38,14 @@ export default function Expenses() {
   useEffect(() => setPage(1), [filters, sort]);
 
   const set = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
-  const exportCSV = () => downloadText('paisatrack-expenses.csv', toCSV(filtered, categories));
+  const exportCSV = () =>
+    downloadText('paisatrack-expenses.csv', toCSV(filtered, categories, currency));
 
   return (
     <>
       <PageHeader
         title="Expenses"
-        subtitle={`${filtered.length} of ${expenses.length} expenses · Total ${formatINR(sum(filtered))}`}
+        subtitle={`${filtered.length} of ${expenses.length} expenses · Total ${money(sum(filtered))}`}
       >
         <button
           type="button"
@@ -154,7 +164,9 @@ export default function Expenses() {
                     <CategoryChip category={categoryById(e.categoryId)} />
                   </td>
                   <td className="text-muted">{e.paymentMethod}</td>
-                  <td className="text-right font-semibold">{formatINR(e.amount)}</td>
+                  <td className="text-right font-semibold">
+                    <ExpenseAmount expense={e} />
+                  </td>
                   <td className="!py-2 text-right">
                     <div className="inline-flex gap-1">
                       <Link
@@ -235,8 +247,8 @@ export default function Expenses() {
         {pendingDelete && (
           <>
             <strong className="text-ink">{pendingDelete.note || 'Expense'}</strong> ·{' '}
-            {formatINR(pendingDelete.amount)} on {formatDate(pendingDelete.date)} will be removed.
-            This can’t be undone.
+            {money(pendingDelete.original.amount, pendingDelete.original.currency)} on{' '}
+            {formatDate(pendingDelete.date)} will be removed. This can’t be undone.
           </>
         )}
       </ConfirmDialog>

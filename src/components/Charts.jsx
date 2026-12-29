@@ -9,16 +9,18 @@ import {
   XAxis,
 } from 'recharts';
 import { useCategoryColor, useTheme } from '../context/theme-context';
-import { formatINR, formatK, formatMonth, formatMonthShort } from '../lib/format';
+import { formatK, formatMonth, formatMonthShort } from '../lib/format';
 import { THEME } from '../lib/tokens';
 import { Swatch } from './ui';
+import { useMoney } from '../context/settings-context';
 
 /** Donut of spending by category. Thin white gaps keep every slice 3:1 against its neighbours. */
 export function CategoryDonut({ data, total, monthKey }) {
+  const { money } = useMoney();
   const t = THEME[useTheme().resolved];
   const categoryColor = useCategoryColor();
   const description = data
-    .map((d) => `${d.name} ${formatINR(d.spent)} (${(d.share * 100).toFixed(1)}%)`)
+    .map((d) => `${d.name} ${money(d.spent)} (${(d.share * 100).toFixed(1)}%)`)
     .join(', ');
   return (
     <div className="flex flex-wrap items-center gap-7">
@@ -54,7 +56,7 @@ export function CategoryDonut({ data, total, monthKey }) {
           aria-hidden="true"
           className="absolute inset-0 flex flex-col items-center justify-center"
         >
-          <span className="font-display text-lg font-bold">{formatINR(total)}</span>
+          <span className="font-display text-lg font-bold">{money(total)}</span>
           <span className="text-[11px] text-muted">{formatMonth(monthKey).split(' ')[0]}</span>
         </figcaption>
       </figure>
@@ -63,7 +65,7 @@ export function CategoryDonut({ data, total, monthKey }) {
           <li key={d.id} className="flex items-center gap-2.5">
             <Swatch color={d.color} />
             <span className="flex-1">{d.name}</span>
-            <span className="font-semibold">{formatINR(d.spent)}</span>
+            <span className="font-semibold">{money(d.spent)}</span>
             <span className="w-12 text-right text-muted">{(d.share * 100).toFixed(1)}%</span>
           </li>
         ))}
@@ -74,8 +76,9 @@ export function CategoryDonut({ data, total, monthKey }) {
 
 /** Monthly totals; the selected month is darker and its label bold. */
 export function MonthlyBars({ data, monthKey }) {
+  const { money } = useMoney();
   const t = THEME[useTheme().resolved];
-  const description = data.map((d) => `${formatMonth(d.key)} ${formatINR(d.total)}`).join(', ');
+  const description = data.map((d) => `${formatMonth(d.key)} ${money(d.total)}`).join(', ');
   const chart = data.map((d) => ({
     ...d,
     label: formatMonthShort(d.key),

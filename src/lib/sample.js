@@ -64,5 +64,6 @@ export function sampleExpenses(now = new Date()) {
       },
     );
   });
-  return rows.map((e, i) => ({ ...e, id: newId(), createdAt: i }));
+  // The sample is in rupees, whatever the main currency was.
+  return rows.map((e, i) => ({ ...e, currency: 'INR', id: newId(), createdAt: i }));
 }

@@ -1,13 +1,25 @@
 import { useCallback, useMemo } from 'react';
 import { DataContext } from './data-context';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { DEFAULT_CATEGORIES } from '../lib/constants';
+import { DEFAULT_CATEGORIES, defaultCategories } from '../lib/constants';
 import { newId } from '../lib/id';
 import { sampleExpenses } from '../lib/sample';
+import { withConversion } from '../lib/money';
+import { useSettings } from './settings-context';
 
 export function DataProvider({ children }) {
   const [expenses, setExpenses] = useLocalStorage('paisatrack.expenses', []);
-  const [categories, setCategories] = useLocalStorage('paisatrack.categories', DEFAULT_CATEGORIES);
+  const { currency, setCurrency } = useSettings();
+  const [categories, setCategories] = useLocalStorage(
+    'paisatrack.categories',
+    defaultCategories(currency),
+  );
+  // Amounts in the main currency, for totals, charts and budgets. `expenses` keeps what was saved.
+  const convertedExpenses = useMemo(() => withConversion(expenses, currency), [expenses, currency]);
+  const pendingCount = useMemo(
+    () => convertedExpenses.filter((e) => e.pending).length,
+    [convertedExpenses],
+  );
 
   const addExpense = useCallback(
     (data) => {
@@ -38,10 +50,12 @@ export function DataProvider({ children }) {
       ]),
     [setExpenses],
   );
+  // The sample data and its budgets are in rupees, so loading it switches to rupees.
   const loadSample = useCallback(() => {
+    setCurrency('INR');
     setCategories(DEFAULT_CATEGORIES);
     setExpenses(sampleExpenses());
-  }, [setCategories, setExpenses]);
+  }, [setCurrency, setCategories, setExpenses]);
   const clearAll = useCallback(() => setExpenses([]), [setExpenses]);
 
   const addCategory = useCallback(
@@ -65,6 +79,8 @@ export function DataProvider({ children }) {
   const value = useMemo(
     () => ({
       expenses,
+      convertedExpenses,
+      pendingCount,
       categories,
       addExpense,
       updateExpense,
@@ -78,6 +94,8 @@ export function DataProvider({ children }) {
     }),
     [
       expenses,
+      convertedExpenses,
+      pendingCount,
       categories,
       addExpense,
       updateExpense,
