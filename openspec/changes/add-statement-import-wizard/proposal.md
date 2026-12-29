@@ -16,6 +16,7 @@ Retyping a month of bank transactions is the main reason people stop using an ex
 - **Review before saving:** every row can be edited, excluded or corrected, errors are shown on the row with a plain message, and nothing is saved until the user confirms.
 - **Summary and history (new):** a summary with total, imported, failed, skipped and duplicate counts, an import history, and **undo of a whole import**.
 - **Privacy:** files are read in the browser only, never uploaded and never stored; only the resulting expenses, templates and history records are kept.
+- **Standards:** new code and screens follow TaskFlow's standards (feature folders, pure rules, scenario-to-test ids, card and field look); existing screens and the tech stack are unchanged.
 - Existing expenses gain optional fields (account, reference, balance, import). **BREAKING:** none; expenses without them behave exactly as before.
 
 Depends on the `add-multi-currency` change (per-expense currency, exchange rates). Jira: PAIS-32 (wizard), PAIS-34 (accounts), PAIS-35 (categorisation rules), PAIS-36 (history and undo).

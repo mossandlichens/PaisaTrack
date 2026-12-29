@@ -1,3 +1,9 @@
+## 0. Standards and design
+
+- [ ] 0.1 Add `src/components/ui` primitives used by the new screens (Card, Badge, Field, Dialog, AlertDialog, toast) on the existing theme tokens, with component tests and an axe check in light and dark
+- [ ] 0.2 Add the feature folders with `index.js` entry points and an ESLint rule that blocks imports into a feature's internals; verify with a lint test
+- [ ] 0.3 Update the Claude Design canvas with the six wizard steps, accounts, rules and history, in TaskFlow's look, at desktop and 390 px; link it in the README
+
 ## 1. Data model and storage (phase A)
 
 - [ ] 1.1 Add optional expense fields `accountId`, `reference`, `balance`, `importId`, `editedAt`; keep them on edit; verify with unit tests for old data, hand-added and imported expenses
@@ -69,7 +75,7 @@
 
 - [ ] 11.1 Run axe on all six wizard steps plus accounts, rules and history in light and dark at 390 px; verify no violations
 - [ ] 11.2 Add a test that imports a 20,000-row file and checks paging and time to preview; verify it stays responsive
-- [ ] 11.3 Update README (supported files, privacy, limits), CHANGELOG and the in-app version, and add the new screens to the Claude Design canvas
+- [ ] 11.3 Update README (supported files, privacy, limits, the code standards for new features), CHANGELOG and the in-app version
 - [ ] 11.4 Verify the Pages build runs an import end to end
 
 ## 12. Jira
