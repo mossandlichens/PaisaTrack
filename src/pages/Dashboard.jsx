@@ -12,6 +12,7 @@ import {
   PageHeader,
   ProgressBar,
   StatCard,
+  ExpenseAmount,
 } from '../components/ui';
 import { useData } from '../context/data-context';
 import {
@@ -23,10 +24,12 @@ import {
   sortExpenses,
   spendingByCategory,
 } from '../lib/calc';
-import { currentMonthKey, formatDate, formatINR, formatMonth } from '../lib/format';
+import { currentMonthKey, formatDate, formatMonth } from '../lib/format';
+import { useMoney } from '../context/settings-context';
 
 export default function Dashboard() {
-  const { expenses, categories, categoryById, loadSample } = useData();
+  const { money } = useMoney();
+  const { convertedExpenses: expenses, categories, categoryById, loadSample } = useData();
   const [monthKey, setMonthKey] = useState(currentMonthKey());
   const months = useMonthOptions(expenses);
 
@@ -78,7 +81,7 @@ export default function Dashboard() {
 
   const changeNote =
     summary.previous > 0
-      ? `${formatINR(Math.abs(summary.change))} ${summary.change >= 0 ? 'more' : 'less'} than last month`
+      ? `${money(Math.abs(summary.change))} ${summary.change >= 0 ? 'more' : 'less'} than last month`
       : 'No spending last month';
 
   return (
@@ -102,14 +105,14 @@ export default function Dashboard() {
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Spent this month"
-          value={formatINR(summary.total)}
+          value={money(summary.total)}
           note={changeNote}
           tone={summary.change > 0 && summary.previous > 0 ? 'warn' : 'good'}
         />
         <StatCard
           label="Budget left"
-          value={formatINR(summary.remaining)}
-          note={`${Math.max(0, Math.round((1 - summary.used) * 100))}% of ${formatINR(summary.budget)}${
+          value={money(summary.remaining)}
+          note={`${Math.max(0, Math.round((1 - summary.used) * 100))}% of ${money(summary.budget)}${
             summary.daysLeft ? ` · ${summary.daysLeft} days to go` : ''
           }`}
           tone={summary.remaining < 0 ? 'bad' : 'muted'}
@@ -119,13 +122,13 @@ export default function Dashboard() {
           value={summary.top?.name ?? '—'}
           note={
             summary.top
-              ? `${formatINR(summary.top.spent)} · ${(summary.top.share * 100).toFixed(1)}% of spending`
+              ? `${money(summary.top.spent)} · ${(summary.top.share * 100).toFixed(1)}% of spending`
               : 'No spending yet'
           }
         />
         <StatCard
           label="Daily average"
-          value={formatINR(Math.round(summary.dailyAverage))}
+          value={money(Math.round(summary.dailyAverage))}
           note={`Over ${summary.daysElapsed} days`}
         />
       </section>
@@ -183,7 +186,9 @@ export default function Dashboard() {
                         <CategoryChip category={categoryById(e.categoryId)} />
                       </td>
                       <td className="whitespace-nowrap text-muted">{formatDate(e.date)}</td>
-                      <td className="text-right font-semibold">{formatINR(e.amount)}</td>
+                      <td className="text-right font-semibold">
+                        <ExpenseAmount expense={e} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -206,7 +211,7 @@ export default function Dashboard() {
                       b.level === 'warn' ? 'font-semibold text-saffron-text' : 'text-muted'
                     }
                   >
-                    {formatINR(b.spent)} / {formatINR(b.budget)}
+                    {money(b.spent)} / {money(b.budget)}
                   </span>
                 </div>
                 <ProgressBar value={b.used} color={b.color} label={`${b.name} budget used`} />

@@ -5,13 +5,15 @@ import { useData } from '../context/data-context';
 import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus } from '../lib/calc';
 import { CATEGORY_COLORS } from '../lib/constants';
-import { currentMonthKey, formatINR } from '../lib/format';
+import { currentMonthKey } from '../lib/format';
 import { validateCategory } from '../lib/validation';
+import { useMoney } from '../context/settings-context';
 
 const EMPTY = { name: '', monthlyBudget: '', color: CATEGORY_COLORS[1].value };
 
 export default function Categories() {
-  const { expenses, categories, addCategory, updateCategory } = useData();
+  const { money, symbol } = useMoney();
+  const { convertedExpenses: expenses, categories, addCategory, updateCategory } = useData();
   const [editingId, setEditingId] = useState(null);
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -59,7 +61,7 @@ export default function Categories() {
     <>
       <PageHeader
         title="Categories"
-        subtitle={`${categories.length} categories · Monthly budgets total ${formatINR(totalBudget)}`}
+        subtitle={`${categories.length} categories · Monthly budgets total ${money(totalBudget)}`}
       />
       <p role="status" className="sr-only">
         {message}
@@ -94,9 +96,9 @@ export default function Categories() {
                   </button>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-2xl font-bold">{formatINR(c.spent)}</span>
+                  <span className="font-display text-2xl font-bold">{money(c.spent)}</span>
                   <span className="text-sm text-muted">
-                    {c.budget ? `of ${formatINR(c.budget)}` : 'No budget'}
+                    {c.budget ? `of ${money(c.budget)}` : 'No budget'}
                   </span>
                 </div>
                 <ProgressBar value={c.used} color={c.color} label={`${c.name} budget used`} />
@@ -113,9 +115,9 @@ export default function Categories() {
                     ? 'Set a budget to track this category'
                     : c.level === 'full'
                       ? c.remaining < 0
-                        ? `Over budget by ${formatINR(-c.remaining)}`
+                        ? `Over budget by ${money(-c.remaining)}`
                         : 'Budget fully used'
-                      : `${pct}% used · ${formatINR(c.remaining)} left`}
+                      : `${pct}% used · ${money(c.remaining)} left`}
                 </span>
               </Card>
             );
@@ -152,10 +154,11 @@ export default function Categories() {
                   aria-hidden="true"
                   className="absolute left-3 top-[11px] text-[15px] font-medium text-muted"
                 >
-                  ₹
+                  {symbol}
                 </span>
                 <input
-                  className="input pl-7"
+                  className="input"
+                  style={{ paddingLeft: 20 + symbol.length * 9 }}
                   inputMode="decimal"
                   aria-invalid={Boolean(errors.monthlyBudget)}
                   aria-describedby={errors.monthlyBudget ? 'budget-error' : undefined}
@@ -194,7 +197,7 @@ export default function Categories() {
               </div>
             </fieldset>
             <p className="rounded-[10px] bg-paper p-3 text-[13px] text-muted">
-              Total budgets will become {formatINR(projected)} a month.
+              Total budgets will become {money(projected)} a month.
             </p>
             <div className="flex gap-2">
               {editing && (

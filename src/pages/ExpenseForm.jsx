@@ -6,36 +6,52 @@ import { useData } from '../context/data-context';
 import { useCategoryColor } from '../context/theme-context';
 import { budgetStatus } from '../lib/calc';
 import { PAYMENT_METHODS } from '../lib/constants';
-import { formatINR, monthKeyOf, toISODate } from '../lib/format';
+import { CURRENCIES, currencySymbol, formatMoney } from '../lib/currency';
+import { monthKeyOf, toISODate } from '../lib/format';
+import { expenseCurrency } from '../lib/money';
 import { validateExpense } from '../lib/validation';
+import { useMoney } from '../context/settings-context';
 
 export default function ExpenseForm() {
+  const { money, currency: main } = useMoney();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { expenses, categories, addExpense, updateExpense } = useData();
+  const { expenses, convertedExpenses, categories, addExpense, updateExpense } = useData();
   const categoryColor = useCategoryColor();
   const existing = id ? expenses.find((e) => e.id === id) : null;
 
   const [values, setValues] = useState(() => ({
     amount: existing ? String(existing.amount) : '',
+    currency: existing ? expenseCurrency(existing) : main,
+    // A saved rate only still applies if it was for the current main currency.
+    rate: existing?.rate && existing.rateBase === main ? String(existing.rate) : '',
     categoryId: existing?.categoryId ?? '',
     date: existing?.date ?? toISODate(new Date()),
     paymentMethod: existing?.paymentMethod ?? 'UPI',
     note: existing?.note ?? '',
   }));
   const [errors, setErrors] = useState({});
-  const refs = { amount: useRef(null), categoryId: useRef(null), date: useRef(null) };
+  const refs = {
+    amount: useRef(null),
+    rate: useRef(null),
+    categoryId: useRef(null),
+    date: useRef(null),
+  };
+  const foreign = values.currency !== main;
+  const rateNumber = Number(String(values.rate).replace(/,/g, ''));
+  const typedAmount = Number(String(values.amount).replace(/,/g, ''));
+  const converted = foreign && rateNumber > 0 && typedAmount > 0 ? typedAmount * rateNumber : null;
 
   const status = useMemo(
     () =>
       values.date
         ? budgetStatus(
-            expenses.filter((e) => e.id !== id),
+            convertedExpenses.filter((e) => e.id !== id),
             categories,
             monthKeyOf(values.date),
           )
         : [],
-    [expenses, categories, values.date, id],
+    [convertedExpenses, categories, values.date, id],
   );
   const selected = status.find((s) => s.id === values.categoryId);
 
@@ -61,17 +77,22 @@ export default function ExpenseForm() {
 
   const onSubmit = (event) => {
     event.preventDefault();
-    const found = validateExpense(values);
+    const found = validateExpense(values, values.currency, main);
     setErrors(found);
-    const first = ['amount', 'categoryId', 'date'].find((k) => found[k]);
+    const first = ['amount', 'rate', 'categoryId', 'date'].find((k) => found[k]);
     if (first) {
       refs[first].current?.focus();
       return;
     }
+    const { rate, ...rest } = values;
     const data = {
-      ...values,
-      amount: Number(String(values.amount).replace(/,/g, '')),
+      ...rest,
+      amount: typedAmount,
       note: values.note.trim(),
+      // The rate is only kept for a foreign currency, with the main currency it is a rate to.
+      ...(foreign
+        ? { rate: Number(String(rate).replace(/,/g, '')), rateBase: main }
+        : { rate: undefined, rateBase: undefined }),
     };
     if (existing) updateExpense(existing.id, data);
     else addExpense(data);
@@ -96,7 +117,7 @@ export default function ExpenseForm() {
           </label>
           <div className="flex items-baseline gap-1 font-display">
             <span aria-hidden="true" className="text-3xl font-semibold text-muted">
-              ₹
+              {currencySymbol(values.currency)}
             </span>
             <input
               ref={refs.amount}
@@ -114,9 +135,55 @@ export default function ExpenseForm() {
             />
           </div>
           <span id="amount-hint" className={errors.amount ? 'error-text' : 'text-xs text-muted'}>
-            {errors.amount ?? 'Must be more than ₹0'}
+            {errors.amount ?? `Must be more than ${formatMoney(0, values.currency)}`}
           </span>
         </Card>
+
+        <div className="flex flex-col gap-3">
+          <label className="field-label">
+            Currency
+            <select
+              name="currency"
+              className="input min-h-[48px] rounded-xl"
+              value={values.currency}
+              onChange={(e) => set('currency', e.target.value)}
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} · {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {foreign && (
+            <>
+              <label className="field-label">
+                {`Exchange rate: 1 ${values.currency} = ? ${main}`}
+                <input
+                  ref={refs.rate}
+                  name="rate"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  className="input min-h-[48px] rounded-xl"
+                  aria-invalid={Boolean(errors.rate)}
+                  aria-describedby={errors.rate ? 'rate-error' : 'rate-hint'}
+                  value={values.rate}
+                  onChange={(e) => set('rate', e.target.value)}
+                />
+                {errors.rate && (
+                  <span id="rate-error" className="error-text">
+                    {errors.rate}
+                  </span>
+                )}
+              </label>
+              <p id="rate-hint" aria-live="polite" className="text-sm text-muted">
+                {converted === null
+                  ? `Enter the rate to see the amount in ${main}.`
+                  : `That is ${money(converted)} in ${main}.`}
+              </p>
+            </>
+          )}
+        </div>
 
         <fieldset
           aria-describedby={
@@ -164,7 +231,7 @@ export default function ExpenseForm() {
                 id="category-hint"
                 className={`mt-2 text-xs font-semibold ${selected.remaining <= 0 ? 'text-danger' : selected.level === 'warn' ? 'text-saffron-text' : 'text-muted'}`}
               >
-                {selected.name} budget: {formatINR(Math.max(0, selected.remaining))} left this month
+                {selected.name} budget: {money(Math.max(0, selected.remaining))} left this month
               </p>
             )
           )}

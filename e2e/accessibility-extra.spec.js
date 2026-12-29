@@ -14,6 +14,8 @@ test.describe('keyboard only', () => {
     await expect(page.getByRole('heading', { name: 'Add expense' })).toBeVisible();
     await page.getByLabel('Amount', { exact: true }).focus();
     await page.keyboard.type('750');
+    await page.keyboard.press('Tab'); // Currency
+    await expect(page.getByRole('main').getByLabel('Currency')).toBeFocused();
     await page.keyboard.press('Tab'); // first category button
     await expect(page.getByRole('button', { name: 'Rent', exact: true })).toBeFocused();
     await page.keyboard.press('Tab'); // Food

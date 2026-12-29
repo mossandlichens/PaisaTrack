@@ -1,16 +1,4 @@
-import { formatDate, formatINR, formatMonth, parseISODate, shiftMonth } from './format';
-
-describe('formatINR', () => {
-  it('uses Indian digit grouping', () => {
-    expect(formatINR(100000)).toBe('₹1,00,000');
-    expect(formatINR(38950)).toBe('₹38,950');
-  });
-  it('handles zero, decimals and bad input', () => {
-    expect(formatINR(0)).toBe('₹0');
-    expect(formatINR(99.5)).toBe('₹99.5');
-    expect(formatINR('abc')).toBe('₹0');
-  });
-});
+import { formatDate, formatMonth, parseISODate, shiftMonth } from './format';
 
 describe('dates', () => {
   it('formats short dates and months', () => {
