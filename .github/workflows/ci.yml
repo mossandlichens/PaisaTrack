@@ -48,6 +48,14 @@ jobs:
       - run: npx playwright test
         env:
           BASE_URL: http://localhost:8080
+      # The results feed the E2E Dashboard, also when tests fail.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: end-to-end-results
+          path: test-results/playwright.json
+          if-no-files-found: ignore
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

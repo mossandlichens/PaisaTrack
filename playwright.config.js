@@ -11,7 +11,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: [['html', { open: 'never' }], ['list'], ['json', { outputFile: 'test-results/playwright.json' }]],
   use: {
     baseURL,
     // The suite's default user is in India, so amounts are in rupees. Other regions are tested explicitly.
