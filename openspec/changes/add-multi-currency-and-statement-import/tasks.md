@@ -34,7 +34,8 @@
 
 - [ ] 6.1 Build the `/import` route with the choose and map steps, linked from Expenses and Reports; verify Playwright tests for guessed columns, remembered mapping and a non-statement file, plus an axe scan
 - [ ] 6.2 Build the preview and result steps: row table, per-row and bulk category, credits skipped, foreign rows with rates, duplicates deselected, confirm, and the announced result; verify Playwright tests for every scenario in the statement-import spec including "nothing saved without confirming" and "no network request contains the file contents"
-- [ ] 6.3 Check the preview at 390 px (stacked rows, no horizontal page scroll), by keyboard only, in dark mode and at 320 px reflow; verify an axe scan of both steps
+- [ ] 6.3 Add the format help table and the "Download sample file" button to the choose step (and a link from the Reports import), generated from the user's categories and main currency; verify a test that the downloaded sample imports unchanged with automatic mapping, a unit test of the generator, and an axe scan
+- [ ] 6.4 Check the preview at 390 px (stacked rows, no horizontal page scroll), by keyboard only, in dark mode and at 320 px reflow; verify an axe scan of both steps
 
 ## 7. Delivery
 

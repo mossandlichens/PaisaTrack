@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Choose a statement and map its columns
-The user SHALL be able to choose a bank statement CSV and tell the system which columns hold the date, the description and the amount (or separate debit and credit columns), and the date format. The chosen mapping SHALL be remembered for statements with the same header row.
+The user SHALL be able to choose a bank statement CSV and tell the system which columns hold the date, the description and the amount (or separate debit and credit columns), and the date format. Columns for category, currency and payment method SHALL be optional; a category column that names an existing category SHALL be used instead of a suggestion. The chosen mapping SHALL be remembered for statements with the same header row.
 
 #### Scenario: Guess the columns
 - **WHEN** a statement with the headers "Txn Date, Description, Debit, Credit, Balance" is chosen
@@ -17,6 +17,25 @@ The user SHALL be able to choose a bank statement CSV and tell the system which 
 #### Scenario: Not a statement
 - **WHEN** the file is empty or has no row that parses as a date and an amount
 - **THEN** nothing is imported and a message explains what was expected
+
+### Requirement: Show the expected file format and a sample file
+The first import screen SHALL describe the file the system expects, with a short example table, and SHALL offer a sample CSV to download that the user can edit and import unchanged in layout. The sample SHALL use the PaisaTrack column names so that its columns are recognised without mapping, and SHALL contain rows in the main currency and in another currency.
+
+#### Scenario: Format help shown
+- **WHEN** the import screen opens
+- **THEN** it lists the columns date, amount, currency, category, payment and note with what each accepts (date as YYYY-MM-DD, amount as a number, currency as a code such as INR or USD, category as one of the user's category names), says which are optional, and shows an example of three rows
+
+#### Scenario: Download the sample
+- **WHEN** the user selects "Download sample file"
+- **THEN** a file paisatrack-sample-import.csv is downloaded with the header date,amount,currency,category,payment,note and example rows that use the user's own category names
+
+#### Scenario: The sample imports as it is
+- **WHEN** the downloaded sample is chosen on the import screen
+- **THEN** its columns are mapped automatically, every row appears in the preview with its category, and the foreign-currency row gets an exchange rate
+
+#### Scenario: Help is accessible
+- **WHEN** axe-core scans the import screen with the format help shown
+- **THEN** it reports no violations and the example table is a real table with column headers
 
 ### Requirement: Preview before saving
 The system SHALL show every parsed row with its date, description, amount and currency, a suggested category, and its status, and SHALL save nothing until the user confirms.
