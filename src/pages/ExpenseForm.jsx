@@ -16,7 +16,8 @@ export default function ExpenseForm() {
   const { money, currency: main } = useMoney();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { expenses, convertedExpenses, categories, addExpense, updateExpense } = useData();
+  const { expenses, convertedExpenses, categories, accounts, addExpense, updateExpense } =
+    useData();
   const categoryColor = useCategoryColor();
   const existing = id ? expenses.find((e) => e.id === id) : null;
 
@@ -28,6 +29,7 @@ export default function ExpenseForm() {
     categoryId: existing?.categoryId ?? '',
     date: existing?.date ?? toISODate(new Date()),
     paymentMethod: existing?.paymentMethod ?? 'UPI',
+    accountId: existing?.accountId ?? '',
     note: existing?.note ?? '',
   }));
   const [errors, setErrors] = useState({});
@@ -89,6 +91,7 @@ export default function ExpenseForm() {
       ...rest,
       amount: typedAmount,
       note: values.note.trim(),
+      accountId: values.accountId || undefined,
       // The rate is only kept for a foreign currency, with the main currency it is a rate to.
       ...(foreign
         ? { rate: Number(String(rate).replace(/,/g, '')), rateBase: main }
@@ -271,6 +274,25 @@ export default function ExpenseForm() {
             </select>
           </label>
         </div>
+
+        {accounts.length > 0 && (
+          <label className="field-label">
+            Account
+            <select
+              name="accountId"
+              className="input min-h-[48px] rounded-xl"
+              value={values.accountId}
+              onChange={(e) => set('accountId', e.target.value)}
+            >
+              <option value="">None</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="field-label">
           Note

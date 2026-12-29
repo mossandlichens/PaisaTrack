@@ -14,7 +14,13 @@ const NAV = [
   { to: '/expenses', label: 'Expenses', short: 'Expenses', icon: 'list', end: true },
   { to: '/categories', label: 'Categories', short: 'Categories', icon: 'tag' },
   { to: '/reports', label: 'Reports', short: 'Reports', icon: 'chart' },
+  { to: '/import', label: 'Import', short: 'Import', icon: 'upload' },
+  { to: '/accounts', label: 'Accounts and rules', short: 'Accounts', icon: 'tag' },
+  { to: '/imports', label: 'Import history', short: 'History', icon: 'list' },
 ];
+
+// The phone's tab bar has room for four; the other screens are linked from Expenses and the wizard.
+const MOBILE_NAV = NAV.slice(0, 4);
 
 const TITLES = {
   '/': 'Dashboard',
@@ -22,6 +28,9 @@ const TITLES = {
   '/expenses/new': 'Add expense',
   '/categories': 'Categories',
   '/reports': 'Monthly report',
+  '/import': 'Import statement',
+  '/accounts': 'Accounts and rules',
+  '/imports': 'Import history',
 };
 
 export default function Layout() {
@@ -101,7 +110,7 @@ export default function Layout() {
         aria-label="Main mobile"
         className="fixed inset-x-0 bottom-0 z-40 flex h-[76px] items-center justify-around border-t border-line bg-surface px-2 pb-2 md:hidden"
       >
-        {NAV.slice(0, 2).map((item) => (
+        {MOBILE_NAV.slice(0, 2).map((item) => (
           <TabLink key={item.to} item={item} />
         ))}
         <Link
@@ -111,7 +120,7 @@ export default function Layout() {
         >
           <Icon name="plus" size={26} strokeWidth={2.5} />
         </Link>
-        {NAV.slice(2).map((item) => (
+        {MOBILE_NAV.slice(2).map((item) => (
           <TabLink key={item.to} item={item} />
         ))}
       </nav>

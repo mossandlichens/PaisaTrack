@@ -21,12 +21,31 @@ const PAGE_SIZE = 8;
 
 export default function Expenses() {
   const { money, currency } = useMoney();
-  const { convertedExpenses: expenses, categories, categoryById, deleteExpense } = useData();
-  const [filters, setFilters] = useState({ search: '', categoryId: '', from: '', to: '' });
+  const {
+    convertedExpenses: allExpenses,
+    categories,
+    categoryById,
+    deleteExpense,
+    accounts,
+  } = useData();
+  const [filters, setFilters] = useState({
+    search: '',
+    categoryId: '',
+    from: '',
+    to: '',
+    accountId: '',
+  });
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
   const [pendingDelete, setPendingDelete] = useState(null);
 
+  const expenses = useMemo(
+    () =>
+      filters.accountId
+        ? allExpenses.filter((e) => e.accountId === filters.accountId)
+        : allExpenses,
+    [allExpenses, filters.accountId],
+  );
   const filtered = useMemo(
     () => sortExpenses(filterExpenses(expenses, filters), sort),
     [expenses, filters, sort],
@@ -47,6 +66,9 @@ export default function Expenses() {
         title="Expenses"
         subtitle={`${filtered.length} of ${expenses.length} expenses · Total ${money(sum(filtered))}`}
       >
+        <ButtonLink to="/import" icon="upload" variant="secondary">
+          Import statement
+        </ButtonLink>
         <button
           type="button"
           className="btn btn-secondary"
@@ -101,6 +123,19 @@ export default function Expenses() {
           To
           <input type="date" className="input" value={filters.to} onChange={set('to')} />
         </label>
+        {accounts.length > 0 && (
+          <label className="field-label flex-[1_1_150px]">
+            Account
+            <select className="input" value={filters.accountId} onChange={set('accountId')}>
+              <option value="">All accounts</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="field-label flex-[1_1_150px]">
           Sort by
           <select className="input" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -159,6 +194,16 @@ export default function Expenses() {
                   <td className="whitespace-nowrap text-muted">{formatDate(e.date)}</td>
                   <th scope="row" className="text-left font-medium">
                     {e.note || '—'}
+                    {e.importId && (
+                      <span className="ml-2 inline-flex rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
+                        Imported
+                      </span>
+                    )}
+                    {e.accountId && accounts.find((a) => a.id === e.accountId) && (
+                      <span className="block text-xs font-normal text-muted">
+                        {accounts.find((a) => a.id === e.accountId).name}
+                      </span>
+                    )}
                   </th>
                   <td>
                     <CategoryChip category={categoryById(e.categoryId)} />

@@ -7,7 +7,9 @@ const HEADERS = ['date', 'amount', 'currency', 'rate', 'category', 'payment', 'n
 const REQUIRED = ['date', 'amount', 'category'];
 
 function escape(value) {
-  const s = String(value ?? '');
+  let s = String(value ?? '');
+  // A description from a bank statement must not run as a formula when the export is opened in a spreadsheet.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
