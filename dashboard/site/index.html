@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaisaTrack E2E Dashboard</title><style>:root {
+  color-scheme: light dark;
+  --bg: #f6f5f1;
+  --fg: #16181d;
+  --muted: #5c5f66;
+  --card: #fff;
+  --line: #e7e4dd;
+  --accent: #0f6b53;
+  --ok: #0a4f3d;
+  --okbg: #dff3ea;
+  --bad: #9b1c1c;
+  --badbg: #fde8e8;
+  --warn: #7a2e05;
+  --warnbg: #fdebdd;
+  --neu: #3a3d44;
+  --neubg: #eceae4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --fg: #f1efea;
+    --muted: #b5b2ab;
+    --card: #22252c;
+    --line: #383c45;
+    --accent: #6fd3b4;
+    --ok: #9be5cc;
+    --okbg: #17352b;
+    --bad: #ffb4b4;
+    --badbg: #4a1f1f;
+    --warn: #ffc9a3;
+    --warnbg: #4a2d17;
+    --neu: #d4d1ca;
+    --neubg: #31343c;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  padding: 24px clamp(16px, 4vw, 48px);
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 12px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+h2 {
+  font-size: 20px;
+  margin: 28px 0 10px;
+}
+header p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.card dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.card dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+.badge {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.passed {
+  background: var(--okbg);
+  color: var(--ok);
+}
+.badge.failed,
+.badge.stopped {
+  background: var(--badbg);
+  color: var(--bad);
+}
+.badge.flaky {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.badge.skipped {
+  background: var(--neubg);
+  color: var(--neu);
+}
+.trend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 120px;
+}
+.trend li {
+  flex: 1;
+  max-width: 44px;
+  height: 100%;
+}
+.trend a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 2px;
+}
+.bar {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--ok);
+}
+.bar.failed,
+.bar.stopped {
+  background: var(--bad);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    rgba(255, 255, 255, 0.35) 4px 8px
+  );
+}
+.bar.flaky {
+  background: var(--warn);
+}
+details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 0 16px;
+}
+summary {
+  padding: 14px 0;
+  cursor: pointer;
+}
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.scroll {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+thead th {
+  color: var(--muted);
+  font-size: 13px;
+}
+tbody th {
+  font-weight: 500;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.slow {
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to main content</a>
+<header><h1>PaisaTrack E2E Dashboard</h1><p><span class="badge failed"><span aria-hidden="true">✕</span> Failed</span> · <a href="https://github.com/o/r/actions/runs/9">run 9</a> · <a href="https://github.com/o/r/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">aaaaaaa</a> · Tue, 29 Dec 2026 04:28:37 GMT</p><p><a href="../">Open the app</a></p></header>
+<main id="main"><dl class="cards"><div class="card"><dt>Tests</dt><dd>4</dd></div><div class="card"><dt>Passed</dt><dd>1</dd></div><div class="card"><dt>Failed</dt><dd>1</dd></div><div class="card"><dt>Flaky</dt><dd>1</dd></div><div class="card"><dt>Skipped</dt><dd>1</dd></div><div class="card"><dt>Duration</dt><dd>4.2 s</dd></div></dl><h2>Last 1 runs</h2><ol class="trend" aria-label="Last 1 runs, oldest first"><li><a href="https://github.com/o/r/actions/runs/9" aria-label="Run 9: Failed, 25% passed" title="Run 9: Failed, 25% passed"><span class="bar failed" style="height:25%"></span><span class="n">9</span></a></li></ol><h2>Tests by file</h2><details open><summary><strong>expenses.spec.js</strong> <span class="muted">4 tests, 1 failed</span></summary><div class="scroll" tabindex="0" role="region" aria-label="Tests in expenses.spec.js"><table><thead><tr><th scope="col">Result</th><th scope="col">Test</th><th scope="col">Browser</th><th scope="col" class="num">Time</th><th scope="col" class="num">Retries</th></tr></thead><tbody><tr><td><span class="badge failed"><span aria-hidden="true">✕</span> Failed</span></td><th scope="row">exports a CSV</th><td>chromium</td><td class="num">120 ms</td><td class="num"></td></tr><tr><td><span class="badge flaky"><span aria-hidden="true">!</span> Flaky</span></td><th scope="row">filters by category</th><td>webkit</td><td class="num">700 ms</td><td class="num">1</td></tr><tr><td><span class="badge skipped"><span aria-hidden="true">–</span> Skipped</span></td><th scope="row">mobile only</th><td>chromium</td><td class="num">0 ms</td><td class="num"></td></tr><tr><td><span class="badge passed"><span aria-hidden="true">✓</span> Passed</span></td><th scope="row">adds an expense</th><td>chromium</td><td class="num">900 ms</td><td class="num"></td></tr></tbody></table></div></details></main></body></html>

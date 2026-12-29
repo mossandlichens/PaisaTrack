@@ -73,3 +73,42 @@
     @apply border-b-0;
   }
 }
+
+/* The import preview becomes a list of cards on a phone, so nothing scrolls sideways. */
+@media (max-width: 767px) {
+  .preview-table {
+    min-width: 0 !important;
+  }
+  .preview-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .preview-table,
+  .preview-table tbody,
+  .preview-table tr,
+  .preview-table td {
+    display: block;
+    width: 100%;
+  }
+  .preview-table tr {
+    border-bottom: 1px solid rgb(var(--c-line));
+    padding: 12px;
+  }
+  .preview-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0 !important;
+    padding: 4px 4px !important;
+    text-align: right !important;
+  }
+  .preview-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+    color: rgb(var(--c-muted));
+  }
+}

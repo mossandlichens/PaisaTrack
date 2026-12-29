@@ -167,6 +167,10 @@ Rollback: redeploy the previous image tag.
 
 The design targets WCAG 2.2 AA: 4.5:1 text contrast, 3:1 for controls and chart colours, visible focus, skip link, labelled fields with announced errors, 44 px touch targets, text alternatives for charts. axe-core runs on every page in CI, in both themes. `e2e/accessibility-extra.spec.js` also automates a keyboard-only flow, reflow at 400% zoom (320 px) and WCAG 1.4.12 text spacing. A manual screen reader pass is still tracked in PAIS-25.
 
+## Importing a bank statement
+
+Open **Import** in the menu. Upload a CSV (a sample file is offered on the first step), choose automatic detection or map the columns yourself, fix any rows marked with errors, and confirm. The file is read in your browser and never uploaded; only the transactions you import are saved on your device. Undo any import from **Import history**. Excel and PDF files are planned (phases B and C) and are not supported yet.
+
 ## Not yet built (backlog)
 
 - Production hosting choice and deploy hook (PAIS-28)
